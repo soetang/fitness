@@ -4,7 +4,7 @@ import json
 import subprocess
 import sys
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 
 class Selection(BaseModel):
@@ -12,7 +12,13 @@ class Selection(BaseModel):
 
     id: str | None = None
     rules: list[str] | None
-    config: dict[str, JsonValue]
+    config: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class Request(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    selections: list[Selection]
 
 
 def overrides(config: dict[str, JsonValue], prefix: tuple[str, ...] = ()) -> dict[str, str]:
@@ -27,11 +33,9 @@ def overrides(config: dict[str, JsonValue], prefix: tuple[str, ...] = ()) -> dic
     return result
 
 
-def _configuration_flags(
-    config: dict[str, JsonValue], function_configs: list[dict[str, JsonValue]]
-) -> list[str]:
+def _configuration_flags(function_configs: list[dict[str, JsonValue]]) -> list[str]:
     """Merge compatible settings before encoding Ruff's configuration override."""
-    settings = overrides(config)
+    settings: dict[str, str] = {}
     for function_config in function_configs:
         for key, value in overrides(function_config, ("lint",)).items():
             if key in settings and settings[key] != value:
@@ -52,31 +56,21 @@ def _selection_flags(rules: list[str], selections: list[list[str] | None]) -> li
     return [flag, ",".join(rules)]
 
 
-def _specificity(code: str, rules: list[str] | None) -> int | None:
-    """Rank a selection's best match, including whole-tool selections."""
-    if rules is None:
-        return -1
-    return max(
-        (
-            0 if rule == "ALL" else len(rule)
-            for rule in rules
-            if rule == "ALL" or code.startswith(rule)
-        ),
-        default=None,
-    )
+def _matches(code: str, rules: list[str] | None) -> bool:
+    """Match a native code against one function's selectors."""
+    return rules is None or any(rule == "ALL" or code.startswith(rule) for rule in rules)
 
 
-def _attribution(code: str, selections: list[Selection]) -> dict[str, JsonValue]:
-    """Attribute an offender once to every match; use the first most-specific guide."""
-    matches = [
-        (selection.id, score)
+def _attribute_findings(
+    findings: list[dict[str, JsonValue]], selections: list[Selection]
+) -> list[dict[str, JsonValue]]:
+    """Return one result per offender and matching function."""
+    return [
+        {**finding, "id": selection.id}
+        for finding in findings
         for selection in selections
-        if selection.id is not None and (score := _specificity(code, selection.rules)) is not None
+        if selection.id is not None and _matches(str(finding["rule_id"]), selection.rules)
     ]
-    result: dict[str, JsonValue] = {"selection_ids": [id_ for id_, _ in matches]}
-    if matches:
-        result["guidance_selection_id"] = max(matches, key=lambda match: match[1])[0]
-    return result
 
 
 def _normalize_findings(
@@ -101,22 +95,20 @@ def _normalize_findings(
             "tool_message": f"{item['code']}: {item['message']}",
             "filename": item["filename"],
             "location": item["location"],
-            **(_attribution(item["code"], selections) if attributed else {}),
         }
         for item in json.loads(result.stdout)
     ]
     if result.returncode and not findings:
         sys.stderr.write(result.stderr or "Ruff failed without diagnostics\n")
         raise SystemExit(2)
-    return findings
+    return _attribute_findings(findings, selections) if attributed else findings
 
 
 def main() -> None:
-    request = json.load(sys.stdin)
-    selections = [Selection.model_validate(item) for item in request["selections"]]
+    selections = Request.model_validate_json(sys.stdin.read()).selections
     rules = sorted({rule for item in selections for rule in item.rules or []})
     flags = _selection_flags(rules, [item.rules for item in selections])
-    flags.extend(_configuration_flags(request["config"], [item.config for item in selections]))
+    flags.extend(_configuration_flags([item.config for item in selections]))
     result = subprocess.run(
         ["ruff", "check", "--output-format", "json", *flags, *(sys.argv[1:] or ["."])],
         capture_output=True,

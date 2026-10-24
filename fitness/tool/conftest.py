@@ -43,7 +43,7 @@ def run_adapter(request: pytest.FixtureRequest):
             [sys.executable, str(request.path.parent / "adapter.py"), *map(str, args)],
             capture_output=True,
             text=True,
-            input=json.dumps({"config": {}, "selections": [{"rules": None, "config": {}}]}),
+            input=json.dumps({"selections": [{"rules": None, "config": {}}]}),
             check=False,
         )
 
@@ -82,7 +82,7 @@ def run_selected_adapter(request: pytest.FixtureRequest):
     def run(path: Path, rules: list[str] | None):
         return subprocess.run(
             [sys.executable, str(request.path.parent / "adapter.py"), str(path)],
-            input=json.dumps({"config": {}, "selections": [{"rules": rules, "config": {}}]}),
+            input=json.dumps({"selections": [{"rules": rules, "config": {}}]}),
             capture_output=True,
             text=True,
             check=False,

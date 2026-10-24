@@ -1,11 +1,9 @@
-description: Shared context names, commands, and invocation-wide settings for Fitness.
+description: Shared context names and tool commands for Fitness.
 contexts: [startup]
 tools:
   ruff:
     command: [uv, run, --no-sync, python, fitness/tool/ruff/adapter.py]
     send_input: true
-    config:
-      extend-exclude: [.fitness-runner]
   pyrefly:
     command: [uv, run, --no-sync, python, fitness/tool/pyrefly/adapter.py]
     send_input: true

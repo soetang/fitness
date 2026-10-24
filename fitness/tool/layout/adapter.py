@@ -43,7 +43,6 @@ class Selection(Settings):
 
 
 class Request(Settings):
-    config: dict[str, JsonValue] = Field(default_factory=dict, max_length=0)
     selections: list[Selection] = Field(default_factory=list)
 
 
@@ -82,7 +81,14 @@ def findings(
     results: list[dict[str, str]] = []
     for evaluate in configurations.values():
         results.extend(evaluate(root, imports))
-    return results
+    if not any(selection.id is not None for selection in request.selections):
+        return results
+    return [
+        {**finding, "id": selection.id}
+        for finding in results
+        for selection in request.selections
+        if selection.id is not None and finding["rule_id"] in (selection.rules or [])
+    ]
 
 
 def collect_layout_selections(request: Request) -> dict[str, dict[str, JsonValue]]:

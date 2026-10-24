@@ -5,10 +5,22 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from pydantic import JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
+
+
+class Selection(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    id: str | None = None
+    rules: list[str] | None = None
+    config: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class Request(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    selections: list[Selection]
 
 
 def _selection_flags(selections: list[list[str] | None]) -> list[str]:
@@ -42,11 +54,10 @@ def _normalize_findings(result: subprocess.CompletedProcess[str]) -> list[dict[s
 
 
 def main() -> None:
-    request = json.load(sys.stdin)
-    selections = request["selections"]
-    if request["config"] or any(item["config"] for item in selections):
+    selections = Request.model_validate_json(sys.stdin.read()).selections
+    if any(item.config for item in selections):
         raise ValueError("Pyrefly config mapping is not supported; use pyproject.toml")
-    flags = _selection_flags([item["rules"] for item in selections])
+    flags = _selection_flags([item.rules for item in selections])
     result = subprocess.run(
         [
             "pyrefly",
@@ -62,7 +73,21 @@ def main() -> None:
         text=True,
         check=False,
     )
-    print(json.dumps(_normalize_findings(result)))
+    print(json.dumps(_attribute_findings(_normalize_findings(result), selections)))
+
+
+def _attribute_findings(
+    findings: list[dict[str, JsonValue]], selections: list[Selection]
+) -> list[dict[str, JsonValue]]:
+    """Return one result per offender and matching function."""
+    if not any(item.id is not None for item in selections):
+        return findings
+    return [
+        {**finding, "id": item.id}
+        for finding in findings
+        for item in selections
+        if item.id is not None and (item.rules is None or finding["rule_id"] in item.rules)
+    ]
 
 
 if __name__ == "__main__":

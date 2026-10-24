@@ -230,7 +230,6 @@ def test_unknown_distribution_requires_mapping(
 @pytest.mark.parametrize(
     ("payload", "diagnostic"),
     [
-        ({"config": {"unknown": True}}, "too_long"),
         ({"selections": [{"rules": None}]}, "Layout selections require explicit rule IDs"),
         ({"selections": [{"rules": ["unknown"]}]}, "Unsupported layout rule: unknown"),
         (
@@ -273,9 +272,11 @@ def test_invalid_requests_report_the_intended_error(
 def test_invalid_request_cli_has_no_partial_output(
     tmp_path: Path, run_configured_adapter: RunConfiguredAdapter
 ):
-    result = run_configured_adapter(tmp_path, {"config": {"unknown": True}})
+    result = run_configured_adapter(
+        tmp_path, {"selections": [{"rules": ["unknown"], "config": {}}]}
+    )
     assert result.returncode != 0
-    assert "too_long" in result.stderr
+    assert "Unsupported layout rule: unknown" in result.stderr
     assert result.stdout == ""
 
 

@@ -27,9 +27,7 @@ def native_examples(run_adapter_batch: RunBatch) -> Batch:
         "mixed.py": 'from typing import Any\nother: Any = 1\nvalue: int = "wrong"\n',
         **{f"{code}.py": source for source, code in ANY_EXAMPLES},
     }
-    return run_adapter_batch(
-        examples, {"config": {}, "selections": [{"rules": None, "config": {}}]}
-    )
+    return run_adapter_batch(examples, {"selections": [{"rules": None, "config": {}}]})
 
 
 def test_reports_offender(native_examples: Batch):

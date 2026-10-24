@@ -33,7 +33,7 @@ SUPPRESSION_EXAMPLES: list[tuple[str, list[str]]] = [
 def default_examples(run_adapter_batch: RunBatch) -> Batch:
     return run_adapter_batch(
         {"bad.py": "import os\n", "clean.py": "value: int = 1\n"},
-        {"config": {}, "selections": [{"rules": None, "config": {}}]},
+        {"selections": [{"rules": None, "config": {}}]},
     )
 
 
@@ -46,7 +46,7 @@ def suppression_examples(run_adapter_batch: RunBatch) -> Batch:
             )
             for index, (comment, _) in enumerate(SUPPRESSION_EXAMPLES)
         },
-        {"config": {}, "selections": [{"rules": ["PGH004"], "config": {}}]},
+        {"selections": [{"rules": ["PGH004"], "config": {}}]},
     )
 
 
@@ -55,7 +55,6 @@ def banned_examples(run_adapter_batch: RunBatch) -> Batch:
     return run_adapter_batch(
         {f"{index}.py": source for index, source in enumerate(BANNED_EXAMPLES)},
         {
-            "config": {},
             "selections": [
                 {
                     "rules": ["TID251"],
@@ -175,7 +174,6 @@ def test_specificity_across_function_selections(
     result = run_configured_adapter(
         path,
         {
-            "config": {},
             "selections": [
                 {"rules": ["F"], "config": {}},
                 {"rules": ["F401"], "config": {}},
@@ -199,7 +197,8 @@ def test_banned_api_configuration(banned_examples: Batch, index: int):
     assert isinstance(message, str) and "Use Pydantic BaseModel." in message
 
 
-def test_tool_and_function_configuration(tmp_path: Path, run_configured_adapter: RunConfigured):
+def test_native_and_function_configuration(tmp_path: Path, run_configured_adapter: RunConfigured):
+    (tmp_path / "pyproject.toml").write_text("[tool.ruff]\npreview = true\n")
     path = tmp_path / "example.py"
     path.write_text(
         "def test(a: bool, b: bool, c: bool) -> None:\n    if a and b and c:\n        pass\n"
@@ -207,7 +206,6 @@ def test_tool_and_function_configuration(tmp_path: Path, run_configured_adapter:
     result = run_configured_adapter(
         path,
         {
-            "config": {"preview": True},
             "selections": [
                 {
                     "rules": ["PLR0916"],
@@ -228,7 +226,6 @@ def test_conflicting_configuration_is_an_error(
     result = run_configured_adapter(
         path,
         {
-            "config": {},
             "selections": [
                 {"rules": ["PLR0916"], "config": {"pylint": {"max-bool-expr": 2}}},
                 {"rules": ["PLR0916"], "config": {"pylint": {"max-bool-expr": 3}}},

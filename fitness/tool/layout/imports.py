@@ -112,7 +112,6 @@ def _run_import_analysis(root: Path, paths: list[Path]) -> subprocess.CompletedP
             capture_output=True,
             text=True,
             check=False,
-            timeout=45,
         )
 
 
