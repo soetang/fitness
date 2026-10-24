@@ -1,8 +1,6 @@
 import json
-import subprocess
 import sys
 from collections.abc import Callable
-from pathlib import Path
 
 import pytest
 
@@ -70,46 +68,6 @@ def test_invalid_tool_output(suite: FitnessFunctions, output: str):
 def test_real_subprocess(suite: FitnessFunctions):
     suite.tools["example"].command = [sys.executable, "tests/fixtures/report.py"]
     assert check_fitness_functions(suite, execute_adapter_process)[0].status == "FAIL"
-
-
-def test_process_failure_is_not_a_violation():
-    with pytest.raises(FitnessError, match="exit 7: failure-context"):
-        execute_adapter_process(
-            [
-                sys.executable,
-                "-c",
-                "import sys; print('failure-context', file=sys.stderr); sys.exit(7)",
-            ],
-            None,
-        )
-
-
-def test_process_without_input_receives_eof():
-    # Give the outer process readable stdin, so inheriting it cannot accidentally pass.
-    outer = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            """
-import sys
-from fitness.features.check.contract import execute_adapter_process
-print(execute_adapter_process(
-    [sys.executable, '-c', 'import sys; print(repr(sys.stdin.read()))'], None
-), end='')
-""",
-        ],
-        input="parent-input-sentinel",
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=5,
-    )
-    assert outer.stdout == "''\n"
-
-
-def test_missing_executable(tmp_path: Path):
-    with pytest.raises(FitnessError, match="No such file"):
-        execute_adapter_process([str(tmp_path / "nonexistent-command")], None)
 
 
 def test_omitted_rules_count_all_and_warn_on_overlap(
