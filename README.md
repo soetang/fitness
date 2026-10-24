@@ -33,16 +33,17 @@ just check
 ## Agent skill
 
 Fitness includes an agent skill for writing and validating fitness functions.
-It links to adapter setup and the input/output contract when a new integration
-is needed. Install it from your project's root:
+It includes references for function authoring, adapter setup, and the input/output
+contract, available offline. Install it from your project's root:
 
 ```sh
 fitness skill install
 ```
 
-This writes `.agents/skills/fitness/SKILL.md`. Use `--directory .opencode/skills`
+This writes `.agents/skills/fitness/SKILL.md` and its `references/` directory.
+Use `--directory .opencode/skills`
 to choose another skills directory. Rerun the command after upgrading Fitness
-to replace the installed skill with the bundled version. Other files are preserved.
+to replace installed skill files with the bundled versions. Other files are preserved.
 
 In this source checkout, use `uv run fitness skill install`. Ask your agent to
 load the `fitness` skill after installation.

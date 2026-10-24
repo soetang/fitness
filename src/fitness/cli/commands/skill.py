@@ -14,7 +14,7 @@ def install(
         Path, typer.Option("--directory", help="Parent directory for installed skills.")
     ] = Path(".agents/skills"),
 ):
-    """Install or update the bundled skill in DIRECTORY/fitness/SKILL.md.
+    """Install or update the bundled skill and references in DIRECTORY/fitness/.
 
     Args:
         directory: Parent directory for installed skills.

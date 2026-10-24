@@ -68,12 +68,14 @@ The agent's tools determine whether instructions can expand shell commands.
 ## Agent skill installation
 
 `fitness skill install` installs the skill bundled with the Python package into
-`.agents/skills/fitness/SKILL.md`, relative to the current directory. It works
+`.agents/skills/fitness/`, relative to the current directory. It installs a short
+`SKILL.md` and a `references/` directory containing function-authoring guidance,
+adapter setup, and the input/output contract. It works
 without a source checkout or network access.
 
 Use `--directory <path>` to select the parent skills directory. Running the
-command again replaces `fitness/SKILL.md` with the bundled version, including any
-local edits to that file. It preserves other files. Installation errors exit
+command again replaces bundled files, including local edits to those files.
+It preserves other files. Installation errors exit
 with code 2.
 
 ## Provisional integration contract
