@@ -11,6 +11,11 @@ from fitness.features.check.contract import check_fitness_functions
 
 def test_explicit_attribution_is_authoritative(suite: FitnessFunctions):
     """Count each result only for its ID and use that function's guidance."""
+    tool_name = "example-tool-with-a-descriptive-name-for-testing-value-based-tool-matching"
+    suite.tools[tool_name] = suite.tools.pop("example")
+    for function in suite.fitness_functions[:2]:
+        # Equal names must work without sharing a Python string object.
+        function.function.tool = tool_name.encode().decode()
     suite.fitness_functions[0].function.guidance = "Broad guidance"
     suite.fitness_functions[1].function.guidance = "Specific guidance"
 
@@ -20,7 +25,7 @@ def test_explicit_attribution_is_authoritative(suite: FitnessFunctions):
         return json.dumps(
             [
                 {
-                    "tool": "example",
+                    "tool": tool_name,
                     "rule_id": "native-code",
                     "tool_message": "Offender",
                     "id": id_,

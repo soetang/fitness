@@ -55,6 +55,7 @@ def test_disabled_input(suite: FitnessFunctions):
     [
         "not JSON",
         "{}",
+        '[{"tool":"aaa", "rule_id":"X", "tool_message":"bad"}]',
         '[{"tool":"other", "rule_id":"X", "tool_message":"bad"}]',
         '[{"tool":"example", "rule_id":"X"}]',
     ],
