@@ -21,6 +21,10 @@ def arguments():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--reuse-first", type=Path)
     parser.add_argument("--cases", nargs="+", help="Run only these scenario IDs.")
+    parser.add_argument("--fitness", type=Path, help="CLI for no-skill and CLI-led variants.")
+    parser.add_argument(
+        "--skill-fitness", type=Path, help="CLI without docs for file-based skills."
+    )
     return parser.parse_args()
 
 
@@ -43,7 +47,10 @@ def first_run(args, variant, case, repetition):
 def prepare(args, variant, case, repetition):
     path = args.output / variant / case / f"repeat-{repetition}"
     skill = ["--skill", args.candidates / variant] if variant != "without-skill" else []
-    invoke("prepare.py", case, "--output", path, *skill)
+    cli_led = variant in {"without-skill", "cli-led", "cli-conditional"}
+    runner = args.fitness if cli_led else args.skill_fitness or args.fitness
+    fitness = ["--fitness", runner] if runner else []
+    invoke("prepare.py", case, "--output", path, *skill, *fitness)
     return path
 
 

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 from urllib.parse import urlencode
@@ -54,6 +55,36 @@ def elapsed_seconds(steps):
     )
 
 
+def tool_activity(messages):
+    calls = [
+        part
+        for message in messages
+        for part in message.get("content", [])
+        if part["type"] == "tool"
+    ]
+    paths = [
+        call["state"].get("input", {}).get("path", "") for call in calls if call["name"] == "read"
+    ]
+    references = [path for path in paths if ".agents/skills/fitness/references/" in path]
+    return {
+        "calls": len(calls),
+        "reference_reads": references,
+        "unique_reference_files": len(set(references)),
+        "docs_commands": documentation_commands(calls),
+    }
+
+
+def documentation_commands(calls):
+    commands = [
+        call["state"].get("input", {}).get("command", "")
+        for call in calls
+        if call["name"] == "shell"
+    ]
+    return [
+        command for command in commands if re.search(r"\bdocs\s+(functions|adapters)\b", command)
+    ]
+
+
 def summarize(messages: list[dict]) -> dict:
     steps = [message for message in messages if message["type"] == "assistant"]
     reported = [step for step in steps if "tokens" in step]
@@ -63,6 +94,7 @@ def summarize(messages: list[dict]) -> dict:
         "models": list({json.dumps(step["model"], sort_keys=True) for step in steps}),
         "tokens": token_totals(reported),
         "elapsed_seconds": elapsed_seconds(steps),
+        "tools": tool_activity(messages),
         "note": (
             "Provider-reported totals across all steps. Cache and reasoning are reported "
             "separately; do not assume they are additional to input/output."

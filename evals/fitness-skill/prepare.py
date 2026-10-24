@@ -16,6 +16,7 @@ def arguments():
     )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--skill", type=Path, help="Directory containing candidate SKILL.md")
+    parser.add_argument("--instructions", type=Path, help="Append this text to fixture AGENTS.md.")
     parser.add_argument(
         "--fitness", type=Path, default=ROOT.parents[1] / ".fitness-runner/bin/fitness"
     )
@@ -39,6 +40,15 @@ def prepare_workspace(args, workspace):
         (workspace / "tools").mkdir()
         shutil.copy2(ROOT / "fixtures/patterns.py.fixture", workspace / "tools/patterns.py")
     configure_commands(args, workspace)
+    append_instructions(args, workspace)
+
+
+def append_instructions(args, workspace):
+    if args.instructions:
+        path = workspace / "AGENTS.md"
+        path.write_text(
+            path.read_text().rstrip() + "\n\n" + args.instructions.read_text().strip() + "\n"
+        )
 
 
 def configure_commands(args, workspace):
@@ -71,6 +81,7 @@ def write_metadata(args, run, workspace, baseline):
                 "workspace": str(workspace),
                 "skill": str(args.skill.resolve()) if args.skill else None,
                 "fitness": str(args.fitness.resolve()),
+                "instructions": str(args.instructions.resolve()) if args.instructions else None,
                 "baseline": baseline,
             },
             indent=2,

@@ -22,6 +22,19 @@ def sample(record):
         "cache_write": usage["tokens"]["cache"]["write"],
         "seconds": usage["wall_seconds"],
         "steps": usage["steps"],
+        **tool_metrics(usage),
+    }
+
+
+def tool_metrics(usage):
+    if "tools" not in usage:
+        return {}
+    tools = usage["tools"]
+    return {
+        "tool_calls": tools["calls"],
+        "reference_reads": len(tools["reference_reads"]),
+        "unique_reference_files": tools["unique_reference_files"],
+        "docs_commands": len(tools["docs_commands"]),
     }
 
 
@@ -31,6 +44,11 @@ def distribution(values):
 
 def group_summary(key, samples):
     metrics = ["input", "output", "reasoning", "cache_read", "cache_write", "seconds", "steps"]
+    metrics.extend(
+        name
+        for name in ["tool_calls", "reference_reads", "unique_reference_files", "docs_commands"]
+        if all(name in item for item in samples)
+    )
     return {
         "variant": key[0],
         "case": key[1],

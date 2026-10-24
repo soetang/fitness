@@ -60,6 +60,18 @@ Use `--model openai/gpt-6.1-sol` for a separate model comparison.
 Usage includes provider-reported input, output, reasoning, and cache tokens,
 assistant steps, and elapsed time. These are totals across the session, not just
 the final response. Keep cache and reasoning counts separate when comparing runs.
+New runs also record explicit reference-file reads, unique reference files,
+recognized `docs functions`/`docs adapters` shell commands, and total tool calls.
+These describe observable tool activity, not private model reasoning. Inspect the
+trace when documentation is accessed through an indirect script instead.
+
+For a channel-separated comparison, pass `--fitness` and `--skill-fitness` to
+`batch.py`. The former serves `without-skill`, `cli-led`, and `cli-conditional`;
+the latter serves file-based skill candidates. Run `without_docs.py` with the
+same installed Fitness Python environment to provide the second CLI: it removes
+the docs command from registration and help while retaining the other commands.
+Record both executable paths with the results. This measures documentation
+delivery channels, unlike the earlier shared-CLI comparison.
 `usage.py SESSION_ID OUTPUT_DIR` can collect the same data from an existing session.
 
 Repeat for `build-adapter`. Edit a copy of the skill, prepare fresh workspaces,

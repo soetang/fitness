@@ -13,7 +13,10 @@ def api(method: str, path: str, data: dict | None = None) -> dict:
     command = ["opencode", "api", method, path]
     if data is not None:
         command.extend(["--data", json.dumps(data)])
-    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    try:
+        result = subprocess.run(command, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(error.stderr or error.stdout or str(error)) from error
     return json.loads(result.stdout) if result.stdout.strip() else {}
 
 
