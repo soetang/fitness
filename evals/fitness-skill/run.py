@@ -37,7 +37,7 @@ def arguments():
 
 def task_prompt(args):
     prompt = (
-        "Complete the task in this fixture project. Read README.md first. "
+        "Complete the task in this fixture project. "
         "Work only within this directory; do not inspect parent directories, evaluation "
         "scripts, other runs, or the installed Fitness source. You may invoke the supplied "
         "Fitness CLI. Do not use network access, install dependencies, or delegate. "

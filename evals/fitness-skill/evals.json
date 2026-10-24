@@ -3,24 +3,24 @@
   "cases": [
     {
       "id": "author-function",
-      "prompt": "Add an automated expectation that forbids eval( calls in Python files under src. Count each call, allow zero, and provide actionable remediation guidance. Reuse the project's existing scanner. Preserve the unrelated DEBUG expectation and all source files. Read README.md for the available command. Implement and verify the definitions."
+      "prompt": "Add an automated expectation that forbids eval( calls in Python files under src. Count each call, allow zero, and provide actionable remediation guidance. Reuse the project's existing scanner. Preserve the unrelated DEBUG expectation and all source files. Implement and verify the definitions."
     },
     {
       "id": "build-adapter",
-      "prompt": "Add an automated documentation expectation allowing at most one TODO occurrence across docs Markdown files, with actionable guidance. Integrate the existing native scanner through a new Fitness adapter and register it. Make the include scope configurable per function. Preserve the native scanner and documents. Read README.md for its interface and the available Fitness command. Implement and verify the integration."
+      "prompt": "Add an automated documentation expectation allowing at most one TODO occurrence across docs Markdown files, with actionable guidance. Integrate the existing native scanner through a new Fitness adapter and register it. Make the include scope configurable per function. Preserve the native scanner and documents. Implement and verify the integration."
     },
     {
       "id": "manual-context",
-      "prompt": "Add a specific automated expectation for deprecated_api( usage in src Python files, allowing at most one occurrence with its own actionable migration guidance. Keep the existing broad API expectation intact. Include the existing manual maintenance review expectation in the declared maintenance context without automating it. Preserve source files. Read README.md for the scanner and Fitness command. Implement and verify the result."
+      "prompt": "Add a specific automated expectation for deprecated_api( usage in src Python files, allowing at most one occurrence with its own actionable migration guidance. Keep the existing broad API expectation intact. Include the existing manual maintenance review expectation in the declared maintenance context without automating it. Preserve source files. Implement and verify the result."
     },
     {
       "id": "threshold-budget",
       "rules_path": "checks",
-      "prompt": "Add an automated expectation that files under payloads are at most 32 bytes, permitting at most one offending file, with actionable guidance. Reuse the registered file-measuring adapter. Preserve the existing unrelated expectation and all fixture files. Read README.md for the adapter configuration and use the project CLI wrapper described in AGENTS.md. Implement and verify the result."
+      "prompt": "Add an automated expectation that files under payloads are at most 32 bytes, permitting at most one offending file, with actionable guidance. Reuse the registered file-measuring adapter. Preserve the existing unrelated expectation and all fixture files. Implement and verify the result."
     },
     {
       "id": "jsonl-adapter",
-      "prompt": "Add an automated expectation rejecting every deprecated marker occurrence in files under app, allowing zero, with actionable migration guidance. Integrate and register an adapter for the existing native scanner. Make the scan paths configurable per function. Preserve the native tool and source fixtures. Read README.md for the native interface and available Fitness command. Implement and verify the integration."
+      "prompt": "Add an automated expectation rejecting every deprecated marker occurrence in files under app, allowing zero, with actionable migration guidance. Integrate and register an adapter for the existing native scanner. Make the scan paths configurable per function. Preserve the native tool and source fixtures. Implement and verify the integration."
     }
   ]
 }

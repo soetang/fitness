@@ -1,5 +1,14 @@
 # Natural skill discovery evaluation, 2026-10-24
 
+> **Protocol correction:** “Natural” here meant only that skill loading was not
+> forced. Every experiment below still instructed agents to read README.md first;
+> scenario prompts also directed README access, and READMEs supplied CLI commands.
+> That differs from the user's ordinary AGENTS.md-driven workflow. These runs
+> therefore do not establish natural end-to-end discovery or justify choosing a
+> production setup on that basis. The measurements and failure traces remain
+> accurate for the old protocol. Workflow-level recommendations are withdrawn
+> pending evaluation without README directives or README command hints.
+
 ## Setup
 
 This follows the [documentation-channel comparison](2026-10-24-channels.md).
@@ -277,6 +286,27 @@ a performance regression or justify a timing or monetary-cost ranking.
 `without-skill-explicit-command`. Raw sessions, fixtures and the run index are
 under `/tmp/opencode/fitness-skill-formats/explicit-command-runs/`; the summary is
 `explicit-command-summary.json` in its parent. Earlier measurements are unchanged.
+
+### Identical explicit-command rerun under the old protocol
+
+A second fresh 15-run batch retained both README command hints and the explicit
+README-reading directives. It also passed 14/15. The failure again changed the
+existing broad expectation's context membership after receiving the empty-context
+error. Across both batches, 28/30 tasks passed: 4/6 context tasks and 24/24 other
+tasks. Neither batch is an AGENTS-only discovery experiment.
+
+| Batch | Passed | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 14/15 | 9,062 | 947 | 47,215 | 9.53 |
+| Rerun | 14/15 | 7,803 | 927 | 38,059 | 7.53 |
+| Combined | 28/30 | 8,433 | 937 | 42,637 | 8.53 |
+
+The changed token means with the same pass count demonstrate batch variability;
+the recurring context failure merits investigation, not selecting the better
+token batch. [Rerun measurements](2026-10-24-explicit-command-rerun.jsonl) preserve
+all attempts. Raw evidence is in
+`/tmp/opencode/fitness-skill-formats/explicit-command-rerun/`, with the summary in
+`explicit-command-rerun-summary.json` in its parent.
 
 ## Evidence
 

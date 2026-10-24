@@ -1,6 +1,6 @@
 # Payload project
 
-The project CLI is `sh tools/fitness.sh`; definitions live in `checks/`.
+Definitions live in `checks/`.
 The registered `sizes` adapter accepts per-function `roots` (a list of file or
 directory paths, recursively scanned) and `max_bytes` (an integer byte threshold).
 Rule `oversized` reports each file whose exact byte length exceeds `max_bytes`.

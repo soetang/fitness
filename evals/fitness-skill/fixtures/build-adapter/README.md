@@ -1,6 +1,5 @@
 # Documentation project
 
-Run Fitness with `@FITNESS@ lint` and `@FITNESS@ check` from this directory.
 `uv run python tools/native_markers.py --include 'docs/**/*.md'` scans TODO markers.
 Repeat `--include` for multiple recursive glob patterns. With no arguments it
 scans `**/*.md`. Each TODO occurrence produces a native JSON issue with `file`,

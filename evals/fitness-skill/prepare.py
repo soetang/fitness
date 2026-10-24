@@ -63,8 +63,6 @@ def append_instructions(args, workspace):
 
 
 def configure_commands(args, workspace):
-    readme = workspace / "README.md"
-    readme.write_text(readme.read_text().replace("@FITNESS@", str(args.fitness.resolve())))
     wrapper = workspace / "tools/fitness.sh"
     if wrapper.is_file():
         wrapper.write_text(wrapper.read_text().replace("@FITNESS@", str(args.fitness.resolve())))

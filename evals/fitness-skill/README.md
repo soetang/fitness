@@ -6,6 +6,12 @@ workspaces with the same model and execution settings.
 Each fixture's `AGENTS.md` defines its Python runtime command. Environment setup
 belongs to the fixture, not the skill being evaluated.
 
+Task prompts do not prescribe reading README.md. Fixture READMEs document native
+tools, not the Fitness executable; advertise that command through AGENTS.md using
+`--instructions instructions/cli-command.md` when evaluating explicit CLI guidance.
+Agents may choose to read project files. Reports from the earlier README-directed
+protocol are marked and must not be pooled with corrected-protocol results.
+
 - `author-function`: add an expectation using an existing scanner.
 - `build-adapter`: integrate a native TODO scanner.
 - `manual-context`: combine overlapping expectations and manual context.

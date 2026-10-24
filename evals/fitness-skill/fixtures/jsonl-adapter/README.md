@@ -1,6 +1,5 @@
 # Application project
 
-Run Fitness from this directory with `@FITNESS@ lint` and `@FITNESS@ check`.
 
 ## Native scanner
 
