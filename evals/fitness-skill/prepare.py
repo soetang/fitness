@@ -16,6 +16,9 @@ def arguments():
     )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--skill", type=Path, help="Directory containing candidate SKILL.md")
+    parser.add_argument(
+        "--skills", type=Path, help="Directory containing multiple skill directories."
+    )
     parser.add_argument("--instructions", type=Path, help="Append this text to fixture AGENTS.md.")
     parser.add_argument(
         "--fitness", type=Path, default=ROOT.parents[1] / ".fitness-runner/bin/fitness"
@@ -28,6 +31,10 @@ def validate(parser, args, run):
         parser.error(f"Output already exists: {run}")
     if args.skill and not (args.skill / "SKILL.md").is_file():
         parser.error("--skill must contain SKILL.md")
+    if args.skill and args.skills:
+        parser.error("Use --skill or --skills, not both")
+    if args.skills and not list(args.skills.glob("*/SKILL.md")):
+        parser.error("--skills must contain skill directories")
     if not args.fitness.is_file():
         parser.error(f"Fitness executable missing: {args.fitness}")
 
@@ -70,6 +77,8 @@ def baseline_files(workspace):
 def write_metadata(args, run, workspace, baseline):
     if args.skill:
         shutil.copytree(args.skill, workspace / ".agents/skills/fitness")
+    if args.skills:
+        shutil.copytree(args.skills, workspace / ".agents/skills")
     case = next(
         c for c in json.loads((ROOT / "evals.json").read_text())["cases"] if c["id"] == args.case
     )
@@ -80,6 +89,7 @@ def write_metadata(args, run, workspace, baseline):
                 **case,
                 "workspace": str(workspace),
                 "skill": str(args.skill.resolve()) if args.skill else None,
+                "skills": str(args.skills.resolve()) if args.skills else None,
                 "fitness": str(args.fitness.resolve()),
                 "instructions": str(args.instructions.resolve()) if args.instructions else None,
                 "baseline": baseline,

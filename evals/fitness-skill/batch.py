@@ -21,11 +21,24 @@ def arguments():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--reuse-first", type=Path)
     parser.add_argument("--cases", nargs="+", help="Run only these scenario IDs.")
+    skill_arguments(parser)
+    return parser.parse_args()
+
+
+def skill_arguments(parser):
+    parser.add_argument(
+        "--natural-skills", action="store_true", help="Do not request skill loading."
+    )
+    parser.add_argument(
+        "--cli-variants",
+        nargs="+",
+        default=["without-skill", "cli-led", "cli-conditional"],
+        help="Variants using the docs-enabled CLI.",
+    )
     parser.add_argument("--fitness", type=Path, help="CLI for no-skill and CLI-led variants.")
     parser.add_argument(
         "--skill-fitness", type=Path, help="CLI without docs for file-based skills."
     )
-    return parser.parse_args()
 
 
 def invoke(script, *arguments):
@@ -46,16 +59,20 @@ def first_run(args, variant, case, repetition):
 
 def prepare(args, variant, case, repetition):
     path = args.output / variant / case / f"repeat-{repetition}"
-    skill = ["--skill", args.candidates / variant] if variant != "without-skill" else []
-    cli_led = variant in {"without-skill", "cli-led", "cli-conditional"}
+    candidate = args.candidates / variant
+    flag = "--skill" if (candidate / "SKILL.md").is_file() else "--skills"
+    if variant != "without-skill" and flag == "--skills" and not args.natural_skills:
+        raise ValueError("Multiple-skill candidates require --natural-skills")
+    skill = [flag, candidate] if variant != "without-skill" else []
+    cli_led = variant in args.cli_variants
     runner = args.fitness if cli_led else args.skill_fitness or args.fitness
     fitness = ["--fitness", runner] if runner else []
     invoke("prepare.py", case, "--output", path, *skill, *fitness)
     return path
 
 
-def execute(path, variant):
-    flags = ["--with-skill"] if variant != "without-skill" else []
+def execute(path, variant, natural_skills):
+    flags = ["--with-skill"] if variant != "without-skill" and not natural_skills else []
     invoke("run.py", path / "workspace", path / "prompt.txt", path / "agent", *flags)
     invoke("grade.py", path)
 
@@ -65,7 +82,7 @@ def run(args, item):
     existing = first_run(args, variant, case, repetition)
     path = existing or prepare(args, variant, case, repetition)
     if existing is None:
-        execute(path, variant)
+        execute(path, variant, args.natural_skills)
     grade = json.loads((path / "grade.json").read_text())
     return {
         "variant": variant,
@@ -73,6 +90,7 @@ def run(args, item):
         "repetition": repetition,
         "path": str(path),
         "reused": existing is not None,
+        "natural_skills": args.natural_skills,
         "passed": grade["passed"],
         "score": grade["score"],
     }
@@ -104,6 +122,8 @@ def execute_matrix(args, items):
 
 def main():
     args = arguments()
+    if args.natural_skills and args.reuse_first:
+        raise ValueError("Natural-discovery batches require fresh runs")
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
     cases = args.cases or [

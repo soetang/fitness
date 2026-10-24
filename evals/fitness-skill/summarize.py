@@ -35,6 +35,7 @@ def tool_metrics(usage):
         "reference_reads": len(tools["reference_reads"]),
         "unique_reference_files": tools["unique_reference_files"],
         "docs_commands": len(tools["docs_commands"]),
+        **{name: len(tools[name]) for name in ["skill_calls", "skill_file_reads"] if name in tools},
     }
 
 
@@ -46,7 +47,14 @@ def group_summary(key, samples):
     metrics = ["input", "output", "reasoning", "cache_read", "cache_write", "seconds", "steps"]
     metrics.extend(
         name
-        for name in ["tool_calls", "reference_reads", "unique_reference_files", "docs_commands"]
+        for name in [
+            "tool_calls",
+            "reference_reads",
+            "unique_reference_files",
+            "docs_commands",
+            "skill_calls",
+            "skill_file_reads",
+        ]
         if all(name in item for item in samples)
     )
     return {

@@ -65,12 +65,16 @@ def tool_activity(messages):
     paths = [
         call["state"].get("input", {}).get("path", "") for call in calls if call["name"] == "read"
     ]
-    references = [path for path in paths if ".agents/skills/fitness/references/" in path]
+    references = [path for path in paths if re.search(r"\.agents/skills/[^/]+/references/", path)]
     return {
         "calls": len(calls),
         "reference_reads": references,
         "unique_reference_files": len(set(references)),
         "docs_commands": documentation_commands(calls),
+        "skill_calls": [
+            call["state"].get("input", {}).get("id") for call in calls if call["name"] == "skill"
+        ],
+        "skill_file_reads": [path for path in paths if path.endswith("/SKILL.md")],
     }
 
 

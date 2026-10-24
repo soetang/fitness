@@ -72,6 +72,18 @@ same installed Fitness Python environment to provide the second CLI: it removes
 the docs command from registration and help while retaining the other commands.
 Record both executable paths with the results. This measures documentation
 delivery channels, unlike the earlier shared-CLI comparison.
+
+Use `--natural-skills` to make skills available without requesting a skill read
+in the task prompt. Candidates can contain a single `SKILL.md` or multiple skill
+directories. Multiple-skill candidates require natural discovery. `--cli-variants`
+lists the candidates receiving the docs-enabled executable; other candidates use
+`--skill-fitness`. Natural-discovery batches use fresh runs.
+
+Usage records skill-tool calls and direct `SKILL.md` reads separately from
+reference reads and docs commands. Calls record attempts; inspect tool results
+before treating them as successful loads. Skill availability is recorded through
+the prepared candidate paths. These runs test activation as well as content and
+are distinct from earlier runs that explicitly requested a skill read.
 `usage.py SESSION_ID OUTPUT_DIR` can collect the same data from an existing session.
 
 Repeat for `build-adapter`. Edit a copy of the skill, prepare fresh workspaces,
