@@ -56,17 +56,6 @@ def check_fitness_functions(
     ]
     findings = collect_findings(fitness_functions.tools, selected, execute_adapter)
     return [
-        CheckResult(
-            fitness_function=fitness_function,
-            findings=[
-                f
-                for f in findings
-                if f.tool == fitness_function.function.tool
-                and (
-                    fitness_function.function.rules is None
-                    or f.rule_id in fitness_function.function.rules
-                )
-            ],
-        )
-        for fitness_function in selected
+        CheckResult(fitness_function=fitness_function, findings=attributed)
+        for fitness_function, attributed in zip(selected, findings, strict=True)
     ]

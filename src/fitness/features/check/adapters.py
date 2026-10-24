@@ -53,17 +53,25 @@ def _run_selected_tool(
 
 def collect_findings(
     tools: dict[str, Tool], selected: list[FitnessFunction], execute_adapter: ExecuteAdapter
-) -> list[Finding]:
-    """Invoke each selected adapter once, preserving tool and finding order.
+) -> list[list[Finding]]:
+    """Invoke adapters once and attribute findings in selected-function order.
 
     Args:
         tools: Registered adapters in invocation order.
         selected: Functions remaining after classification filtering.
         execute_adapter: Transport used to run each selected adapter.
     """
-    findings = []
+    attributed: list[list[Finding]] = [[] for _ in selected]
     for name, tool in tools.items():
-        functions = [f.function for f in selected if f.function.tool == name]
+        functions = [
+            (index, f.function) for index, f in enumerate(selected) if f.function.tool == name
+        ]
         if functions:
-            findings.extend(_run_selected_tool(name, tool, functions, execute_adapter))
-    return findings
+            findings = _run_selected_tool(name, tool, [f for _, f in functions], execute_adapter)
+            for index, function in functions:
+                attributed[index] = [
+                    finding
+                    for finding in findings
+                    if function.rules is None or finding.rule_id in function.rules
+                ]
+    return attributed
