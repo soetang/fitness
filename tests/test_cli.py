@@ -20,6 +20,7 @@ def test_no_command_shows_help_successfully():
     assert not bare.stderr
     assert "fitness docs adapters" in bare.stdout
     assert "fitness docs functions" in bare.stdout
+    assert bare.stdout.index("Commands") < bare.stdout.index("For a new adapter")
     assert runner.invoke(app, ["unknown-command"]).exit_code == 2
 
 

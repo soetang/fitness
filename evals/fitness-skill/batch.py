@@ -26,6 +26,7 @@ def arguments():
 
 
 def skill_arguments(parser):
+    parser.add_argument("--instructions", type=Path, help="Append text to fixture AGENTS.md.")
     parser.add_argument(
         "--natural-skills", action="store_true", help="Do not request skill loading."
     )
@@ -64,11 +65,17 @@ def prepare(args, variant, case, repetition):
     if variant != "without-skill" and flag == "--skills" and not args.natural_skills:
         raise ValueError("Multiple-skill candidates require --natural-skills")
     skill = [flag, candidate] if variant != "without-skill" else []
+    invoke("prepare.py", case, "--output", path, *skill, *fixture_options(args, variant))
+    return path
+
+
+def fixture_options(args, variant):
     cli_led = variant in args.cli_variants
     runner = args.fitness if cli_led else args.skill_fitness or args.fitness
-    fitness = ["--fitness", runner] if runner else []
-    invoke("prepare.py", case, "--output", path, *skill, *fitness)
-    return path
+    options = ["--fitness", runner] if runner else []
+    if args.instructions:
+        options.extend(["--instructions", args.instructions])
+    return options
 
 
 def execute(path, variant, natural_skills):

@@ -26,11 +26,12 @@ def create_app(execute_adapter: ExecuteAdapter = execute_adapter_process) -> typ
         no_args_is_help=False, invoke_without_command=True, pretty_exceptions_enable=False
     )
     app.callback(
-        help=(
+        help="Validate and evaluate codebase expectations.",
+        epilog=(
             "For a new adapter, run `fitness docs adapters` for the complete guide, "
             "including function definitions.\n\n"
             "Otherwise, run `fitness docs functions` for writing or changing fitness functions."
-        )
+        ),
     )(show_help_without_command)
     lint.register(app)
     context.register(app)
