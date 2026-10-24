@@ -13,14 +13,14 @@ functions:
     config:
       budget: 15000
       encoding: cl100k_base
-    guidance: Consider breaking into multiple cohesive features.
+    guidance: Split the feature into smaller features with separate responsibilities.
   - title: Access features only through their public contracts
     include_in_context: startup
     type: architecture
     tool: layout
     rules: [contract-only-feature-access]
     guidance: Import the feature contract. Shared domain contracts must not depend on features.
-  - title: Keep dependencies without source usage out of runtime requirements
+  - title: Keep dependencies unused in source out of runtime requirements
     type: architecture
     tool: layout
     rules: [dependency-placement]
@@ -29,7 +29,7 @@ functions:
         typer: [typer]
         pydantic: [pydantic]
         pyyaml: [yaml]
-    guidance: Move dependencies unused by src/ to the dev group; retain build-only requirements in build-system.requires.
+    guidance: Move dependencies unused by src/ to the dev group. Keep build-only requirements in build-system.requires.
   - title: Use Pydantic models instead of dataclasses
     include_in_context: startup
     type: architecture

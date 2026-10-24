@@ -1,4 +1,4 @@
-"""Check the prospective commit, rather than unstaged working-tree changes."""
+"""Check staged changes for commit-policy violations."""
 
 import json
 import subprocess
@@ -53,7 +53,7 @@ def _feature_boundary_findings(paths: list[str]) -> list[dict[str, str]]:
 
 
 def _commit_finding(rule: str, message: str) -> dict[str, str]:
-    """Build the common diagnostic envelope for a commit policy."""
+    """Build a finding for a commit-policy violation."""
     return {"tool": "commits", "rule_id": rule, "tool_message": message}
 
 

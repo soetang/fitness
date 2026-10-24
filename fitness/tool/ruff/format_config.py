@@ -1,4 +1,4 @@
-"""Render the shared native controls for standalone Ruff formatting commands."""
+"""Read Fitness settings and generate configuration for Ruff formatting commands."""
 
 from pathlib import Path
 

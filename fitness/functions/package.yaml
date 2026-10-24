@@ -1,4 +1,4 @@
-description: Python code quality, typing, and source/test maintainability.
+description: Python code quality, typing, and maintainability of source and tests.
 functions:
   - title: Keep production functions within the statement limit
     type: maintainability
@@ -13,8 +13,9 @@ functions:
         "*_test.py": [PLR0915]
         "conftest.py": [PLR0915]
     guidance: >-
-      Extract cohesive, domain-named operations. Keep independent policies in
-      separate functions; share common mechanics where that improves readability.
+      Split functions by responsibility and name them for the domain operation.
+      Keep independent policies in separate functions. Share repeated steps when
+      doing so makes the code easier to read.
   - title: Document public source elements with Google-style docstrings
     type: maintainability
     tool: ruff
@@ -36,16 +37,16 @@ functions:
       mccabe:
         max-complexity: 8
     guidance: >-
-      Refactor complex functions into smaller, cohesive functions named for domain
-      operations. Keep orchestration readable by separating steps such as running
-      fitness functions and formatting their results.
+      Split complex functions by responsibility and name them for the domain
+      operation. Separate steps such as running fitness functions and formatting
+      their results.
   - title: Keep source and test Python files within the line limit
     type: maintainability
     tool: layout
     rules: [source-test-file-length]
     config:
       max_lines: 400
-    guidance: Modularize files into smaller cohesive modules.
+    guidance: Split large files into modules with separate responsibilities.
   - title: Keep Python code free of lint diagnostics
     type: lint
     tool: ruff

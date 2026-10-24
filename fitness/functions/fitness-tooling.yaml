@@ -9,14 +9,14 @@ functions:
     type: architecture
     tool: layout
     rules: [adapter-folder]
-    guidance: Use fitness/tool/<name>/adapter.py and colocated test_*.py modules.
+    guidance: Use fitness/tool/<name>/adapter.py and put test_*.py modules beside it.
   - title: Run Ruff lint checks through Fitness
     type: meta
     tool: layout
     rules: [fitness-owns-ruff-check]
-    guidance: Remove direct ruff check commands from justfile recipes. Use the fitness recipe for lint evaluation; fmt only formats.
+    guidance: Remove direct ruff check commands from justfile recipes. Use the fitness recipe to lint. Use fmt to format.
   - title: Keep Ruff configuration in fitness definitions
     type: meta
     tool: layout
     rules: [ruff-config-location]
-    guidance: Put invocation and formatting controls in fitness/config.yaml and rule selections and settings in fitness/functions/. Do not add tool.ruff configuration to pyproject.toml.
+    guidance: Put command and formatting settings in fitness/config.yaml. Put rule selections and settings in fitness/functions/. Do not add tool.ruff configuration to pyproject.toml.
