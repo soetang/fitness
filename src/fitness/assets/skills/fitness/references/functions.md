@@ -50,6 +50,7 @@ be declared exactly once across the loaded definitions. Omission means no inclus
 Use the project's command and definitions path in
 `<fitness-command> context startup --rules <definitions>`. Add `--json` for JSON
 instead of Markdown. Context selection neither probes nor evaluates.
+A context without member functions is an error.
 
 ## CLI commands
 

@@ -59,8 +59,10 @@ fitness context startup --rules path/to/definitions
 Markdown output contains each selected function's title and optional guidance in
 definition-loading order. JSON contains `context` and `fitness_functions`; each
 entry contains the complete normalized `function` and its `source` location.
-A registered empty context succeeds with no Markdown output or an empty
-`fitness_functions` array. The command exits with code 2 for unknown contexts or invalid definitions.
+A successful context request contains at least one fitness function. Unknown
+contexts, registered contexts without member functions, and invalid definitions
+exit with code 2, including in JSON mode. For an empty context, stderr names the
+context and shows how to add `include_in_context` to a function.
 Selection never executes adapters. Context membership does not affect checking.
 
 Fitness does not assign behavior to context names. The caller decides when to

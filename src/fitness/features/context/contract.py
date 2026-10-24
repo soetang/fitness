@@ -1,5 +1,9 @@
 """Expose named context selection independently of delivery and adapter execution."""
 
+import json
+
+from pydantic import Field
+
 from fitness.contracts import FitnessError, FitnessFunction, FitnessFunctions, Model
 
 
@@ -7,10 +11,10 @@ class ContextResult(Model):
     """Contain a named context and its complete source-located expectations."""
 
     context: str
-    fitness_functions: list[FitnessFunction]
+    fitness_functions: list[FitnessFunction] = Field(min_length=1)
 
     def markdown(self) -> str:
-        """Render titles and optional guidance, with no output for empty contexts."""
+        """Render the selected functions' titles and optional guidance."""
         return "\n\n".join(
             f"## {entry.function.title}"
             + (f"\n\n{entry.function.guidance}" if entry.function.guidance else "")
@@ -26,15 +30,19 @@ def select_context(fitness_functions: FitnessFunctions, name: str) -> ContextRes
         name: Exact user-defined context name to select.
 
     Raises:
-        FitnessError: The requested context is not registered.
+        FitnessError: The requested context is unregistered or has no functions.
     """
     if name not in fitness_functions.contexts:
         raise FitnessError(f"undeclared context {name!r}")
-    return ContextResult(
-        context=name,
-        fitness_functions=[
-            entry
-            for entry in fitness_functions.fitness_functions
-            if name in entry.function.include_in_context
-        ],
-    )
+    selected = [
+        entry
+        for entry in fitness_functions.fitness_functions
+        if name in entry.function.include_in_context
+    ]
+    if not selected:
+        raise FitnessError(
+            f"Context {name!r} contains no functions. "
+            f"Add include_in_context: {json.dumps(name, ensure_ascii=False)} "
+            "to a function definition."
+        )
+    return ContextResult(context=name, fitness_functions=selected)

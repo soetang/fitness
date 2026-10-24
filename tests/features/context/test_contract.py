@@ -33,6 +33,7 @@ def test_selection_is_ordered_and_independent_of_type_and_automation():
     assert result.fitness_functions == [entries[0], entries[2]]
     assert result.markdown() == "## First\n\nUseful instructions.\n\n## Last"
     assert result.model_dump()["fitness_functions"][0]["function"]["rules"] == ["X"]
-    assert select_context(definitions, "empty").markdown() == ""
+    with pytest.raises(FitnessError, match='include_in_context: "empty"'):
+        select_context(definitions, "empty")
     with pytest.raises(FitnessError, match="undeclared context"):
         select_context(definitions, "Startup")

@@ -50,11 +50,9 @@ def test_context_cli_outputs_and_errors_without_adapter_execution(tmp_path: Path
     assert data["fitness_functions"][0]["source"] == f"{path}:5"
     for json_args in (list[str](), ["--json"]):
         result = runner.invoke(app, ["context", "empty", "--rules", str(path), *json_args])
-        assert result.exit_code == 0
-        if json_args:
-            assert json.loads(result.stdout)["fitness_functions"] == []
-        else:
-            assert result.stdout == ""
+        assert result.exit_code == 2
+        assert result.stdout == ""
+        assert 'include_in_context: "empty"' in result.stderr
     result = runner.invoke(app, ["context", "typo", "--rules", str(path)])
     assert result.exit_code == 2
     assert result.stdout == ""

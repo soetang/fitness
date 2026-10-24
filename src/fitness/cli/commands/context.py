@@ -12,15 +12,14 @@ from fitness.features.lint.contract import lint_fitness_functions
 
 
 def present_context(result: ContextResult, json_: bool) -> None:
-    """Write selected context without emitting a blank line for empty Markdown.
+    """Render the selected context as Markdown or JSON.
 
     Args:
         result: Selected source-located functions.
         json_: Whether to emit the complete structured result.
     """
     output = result.model_dump_json(indent=2) if json_ else result.markdown()
-    if output:
-        typer.echo(output)
+    typer.echo(output)
 
 
 def register(app: typer.Typer) -> None:
