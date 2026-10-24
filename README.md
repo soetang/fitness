@@ -6,6 +6,8 @@ expectation as a fitness function with a configurable violation limit.
 - `fitness lint` validates definitions offline.
 - `fitness check` runs tools and reports whether expectations pass.
 - `fitness context <name>` supplies selected expectations as Markdown or `--json`.
+- `fitness docs functions` explains definitions and CLI commands offline.
+- `fitness docs adapters` provides the complete adapter guide, including definitions.
 
 ## Quick start
 

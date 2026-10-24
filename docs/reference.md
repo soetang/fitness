@@ -69,6 +69,11 @@ The agent's tools determine whether instructions can expand shell commands.
 
 ## Agent skill installation
 
+Read the bundled guides in the terminal with `fitness docs functions` or
+`fitness docs adapters`. The adapter guide also includes function definitions,
+so it can be read on its own. These commands work without project configuration
+or network access.
+
 `fitness skill install` installs the skill bundled with the Python package into
 `.agents/skills/fitness/`, relative to the current directory. It installs a short
 `SKILL.md` and a `references/` directory containing function-authoring guidance,

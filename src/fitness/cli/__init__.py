@@ -2,7 +2,7 @@
 
 import typer
 
-from fitness.cli.commands import check, context, lint, skill
+from fitness.cli.commands import check, context, docs, lint, skill
 from fitness.features.check.contract import ExecuteAdapter, execute_adapter_process
 
 
@@ -17,6 +17,7 @@ def create_app(execute_adapter: ExecuteAdapter = execute_adapter_process) -> typ
     context.register(app)
     check.register(app, execute_adapter)
     skill.register(app)
+    docs.register(app)
     return app
 
 
