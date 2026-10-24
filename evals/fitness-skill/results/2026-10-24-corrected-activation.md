@@ -186,6 +186,39 @@ with it. Provider/cache variation and small samples limit comparisons. Elapsed
 times are retained in the measurements but are not used for speed rankings.
 No production skill has been replaced based on these results.
 
+## Follow-up: combined explicit-command and docs note
+
+A separate 15-run no-skill batch combined the two instructions, with the actual
+fixture command substituted into AGENTS.md:
+
+> Use `<command>` to configure and verify expectations. Run it without arguments for commands and authoring guides. Consult `<command> docs functions` for definitions and context.
+
+The corrected fixtures, CLI behavior, five scenarios, three repetitions, default
+Luna settings and four workers were unchanged. No README read was prescribed.
+All runs completed, with no replacements. The instruction file is
+`instructions/cli-command-docs.md`, introduced in commit `f1de1bf`.
+
+| No-skill setup | Passed | Mean score | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Docs note | 14/15 | 0.9926 | 10,910 | 913 | 48,375 | 9.67 |
+| Explicit command note | 14/15 | 0.9800 | 9,385 | 971 | 39,543 | 7.87 |
+| Combined note | 15/15 | 1.0000 | 8,411 | 957 | 45,116 | 8.73 |
+
+Every scenario passed all assertions in all three combined-note repetitions.
+All 15 runs received main help. They made 20 recognized docs shell calls, a mean
+of 1.33, with no skill loads or skill-reference reads. The previous context and
+document-preservation failures did not recur in this batch.
+
+The combined note had lower mean input than either individual note, but higher
+cache reads and more steps than the explicit-command note. This is a promising
+sample, not proof of a causal interaction or a stable improvement: the batches
+ran separately and each scenario has only three repetitions. Timing is not ranked.
+
+[Combined-note measurements](2026-10-24-combined-note.jsonl) preserve these 15
+additional runs separately from the original 135. Raw sessions and the run index
+are under `corrected-activation/combined-note/`; the aggregate summary is
+`corrected-activation/combined-note-summary.json` beneath the evidence root below.
+
 ## Evidence
 
 [Per-run measurements](2026-10-24-corrected-activation.jsonl) contain all 135 runs,
