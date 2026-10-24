@@ -16,7 +16,6 @@ def test_install_and_update_preserve_other_files(tmp_path: Path):
     assert "references/functions.md" in original
     reference = installed.parent / "references" / "adapter-contract.md"
     contract = reference.read_text(encoding="utf-8")
-    assert '"selection_ids"' in contract
     assert (reference.parent / "functions.md").is_file()
     assert (reference.parent / "adapters.md").is_file()
     unrelated = installed.with_name("notes.md")

@@ -20,7 +20,9 @@ Every YAML document needs a nonempty `description` explaining its scope.
 - `tool` names a registered command. Omit it for manual expectations.
 - `rules` selects native tool rules. Use selectors supported by the adapter.
   Omit this field only when all findings should count.
-- `config` supplies settings understood by that adapter, when needed.
+- `config` supplies settings understood by that adapter, when needed. It belongs
+  to the function; its request selection always includes `config`, using `{}`
+  when settings are omitted.
 - `limit` is the acceptable finding count and defaults to zero.
 - `guidance` explains how to fix or prevent a violation.
 
@@ -69,7 +71,8 @@ Verify that an offender produces a finding and a compliant example does not.
 A clean repository alone does not prove a selector works. Use a disposable
 example or real-process adapter tests.
 
-Inspect overlaps: each matching function retains its own limit. A narrower
+Inspect overlaps: each matching function retains its own limit and guidance.
+An offender counts once within each matching function. A narrower
 selector does not exempt an offender from a broader function. See the
 [input/output contract](adapter-contract.md) for attribution details.
 
