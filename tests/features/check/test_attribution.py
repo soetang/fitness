@@ -10,7 +10,7 @@ from fitness.features.check.contract import check_fitness_functions
 
 
 def test_explicit_attribution_is_authoritative(suite: FitnessFunctions):
-    """Native IDs need not equal selectors; guidance can come from a passing match."""
+    """Count by selection ID and use guidance from a matching function that passes."""
     suite.fitness_functions[0].function.guidance = "Broad guidance"
     suite.fitness_functions[1].function.guidance = "Specific guidance"
 

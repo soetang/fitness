@@ -64,7 +64,7 @@ class Function(Model):
 
 
 class Document(Model):
-    """Represent a described YAML document containing tools and functions."""
+    """Represent a YAML document with a description, tools, and functions."""
 
     description: Text
     contexts: list[Text] = Field(default_factory=list)
@@ -90,7 +90,7 @@ class Finding(Model):
 
 
 class FitnessError(Exception):
-    """Signal a definition or execution failure suitable for user-facing output."""
+    """Report a definition or execution error to the user."""
 
     pass
 
@@ -103,7 +103,7 @@ class FitnessFunction(Model):
 
 
 class FitnessFunctions(Model):
-    """Collect validated tools, source-located functions, and lint warnings."""
+    """Collect validated tools, functions with source locations, and lint warnings."""
 
     tools: dict[str, Tool]
     contexts: list[str] = Field(default_factory=list)

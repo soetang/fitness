@@ -1,4 +1,4 @@
-"""Expose adapter execution and evaluation of fitness-function results."""
+"""Run adapters and compare findings with function limits."""
 
 from fitness.contracts import FitnessFunction, FitnessFunctions, Model
 from fitness.features.check.adapters import EvaluatedFinding as EvaluatedFinding
@@ -8,7 +8,7 @@ from fitness.features.check.execution import execute_process
 
 
 def execute_adapter_process(command: list[str], stdin: str | None) -> str:
-    """Execute an adapter using the standard process transport.
+    """Run an adapter in a subprocess.
 
     Args:
         command: Adapter executable and arguments.
@@ -42,7 +42,7 @@ def check_fitness_functions(
     """Execute each selected tool once and evaluate its functions independently.
 
     Args:
-        fitness_functions: Validated tool registry and source-located functions.
+        fitness_functions: Validated tools and functions with their source locations.
         execute_adapter: Transport accepting command and optional request text.
         type_: Function classification to select, or None to select all types.
 

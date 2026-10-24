@@ -1,4 +1,4 @@
-"""Run adapter processes with bounded execution and captured diagnostics."""
+"""Run adapter processes with a timeout and capture their output."""
 
 import subprocess
 

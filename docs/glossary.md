@@ -1,17 +1,17 @@
 # Glossary
 
-Terminology agreed in the fitness-format design session:
+Fitness uses these terms:
 
 - **Fitness function**: an expectation defined by the user. Prefer this term over
-  calling our definitions “rules.” Each function requires a short title.
+  calling our definitions "rules." Each function requires a short title.
 - **Type**: one user-defined classification per function, such as architecture,
-  security, maintainability, or problem. Not a fixed enum or multiple labels.
+  security, maintainability, or problem. Each function has one type, and users choose the names.
 - **Tool**: a named command definition referenced by functions. Integrations
   interpret native configuration and translate results into common findings.
 - **Tool rule / rule ID**: an identifier understood by a tool, such as
   `broken-link`. A fitness function can reference multiple IDs through `rules`.
 - **Guidance**: optional plain-text advice that supplements tool messages,
-  explaining the expectation and helping with prevention or correction.
+  to explain the expectation or how to fix a violation.
 - **Context**: a registered, user-defined name grouping fitness functions for
   delivery to an agent. Inclusion is explicit and independent of type or checking.
 - **Selection**: one fitness function's requested tool rules and configuration
@@ -22,8 +22,8 @@ Terminology agreed in the fitness-format design session:
   counts toward every matching function when references overlap.
 - **Violation limit**: a fixed nonnegative integer in the definition, defaulting
   to zero. One shared limit covers all referenced rule IDs. A function passes
-  when its count is at or below its limit. Lowering the limit is an explicit edit;
-  there is no automatic baseline or ratchet.
+  when its count is at or below its limit. Users set and change limits themselves.
+  Fitness does not derive limits from current findings or lower them automatically.
 - **Not automated**: a valid function that omits `tool`. It is not evaluated or
   reported as passed.
 - **Error**: invalid configuration or inability to evaluate, distinct from
@@ -31,15 +31,14 @@ Terminology agreed in the fitness-format design session:
 - **Lint**: offline validation of definition shape and references. Never invokes
   tools to validate native rule IDs or settings. Overlapping references are
   allowed and produce a warning.
-- **Check**: execute integrations for selected automated functions, map findings,
-  and compare counts with limits. Nonautomated functions remain explicitly marked.
+- **Check**: run adapters for selected automated functions, assign findings to
+  functions, and compare counts with limits. Functions without tools remain unevaluated.
 - **Config**: tool-specific settings interpreted by the integration. Tool config
-  is invocation-wide; function config describes function-specific native settings.
+  applies to the whole invocation. Function config supplies settings for one function.
   Native thresholds determine what is a finding; `limit` determines how many
   findings are acceptable.
 
-A failed test does not inherently equal one violation: integrations must report
-individual offenders.
+A failed test may represent several offenders. Integrations report each offender
+as a finding.
 
-See [the technical reference](reference.md) for the YAML format, execution contract, and
-open prototype questions.
+See [the technical reference](reference.md) for the YAML format and adapter contract.

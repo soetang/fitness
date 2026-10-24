@@ -1,7 +1,7 @@
 # Technical reference
 
-Fitness's configuration format, adapter protocol, and Python API. For work on
-Fitness itself, see [Contributing](contributing.md).
+This page describes Fitness's configuration format, adapter protocol, and Python
+API. For work on Fitness itself, see [Contributing](contributing.md).
 
 ## Definitions
 
@@ -25,10 +25,10 @@ functions:
 
 Every YAML document requires a nonempty `description` explaining its scope,
 including documents that only define tools. Files may group functions by subject
-and contain multiple types. Descriptions are metadata; they do not affect selection
-or execution and are not sent to adapters.
+and contain multiple types. Descriptions do not affect selection or execution.
+Fitness does not send them to adapters.
 
-Functions require `title` and `type`. Omit `tool` for manual expectations; omit
+Functions require `title` and `type`. Omit `tool` for manual expectations. Omit
 `rules` to count all findings from a tool. `limit` defaults to zero. Optional
 guidance supplements tool messages. See the [glossary](glossary.md) for terminology.
 Lint validates definitions offline, including references and unknown fields.
@@ -45,8 +45,8 @@ contexts: [startup, python]
 On a function, use `include_in_context: startup` or
 `include_in_context: [startup, python]`. Omission or `[]` means no inclusion.
 Names are case-sensitive. Lint rejects undeclared references and duplicate context
-declarations, including duplicates across files. All YAML files under `--rules`
-are loaded recursively; `config.yaml` is a convention, not a special filename.
+declarations, including duplicates across files. Fitness loads all YAML files
+under `--rules` recursively. It treats `config.yaml` like any other definition file.
 
 ```sh
 fitness context startup
@@ -58,35 +58,38 @@ Markdown output contains each selected function's title and optional guidance in
 definition-loading order. JSON contains `context` and `fitness_functions`; each
 entry contains the complete normalized `function` and its `source` location.
 A registered empty context succeeds with no Markdown output or an empty
-`fitness_functions` array. Unknown contexts and invalid definitions exit 2.
+`fitness_functions` array. The command exits with code 2 for unknown contexts or invalid definitions.
 Selection never executes adapters. Context membership does not affect checking.
 
-Names have no built-in lifecycle meaning. The caller decides when to request and
-inject context, including any hooks and deduplication. Shell expansion in agent
-instruction files depends on the consuming harness.
+Fitness does not assign behavior to context names. The caller decides when to
+request context, how to deliver it, and whether to suppress repeated delivery.
+The agent's tools determine whether instructions can expand shell commands.
 
 ## Provisional integration contract
 
 Each selected tool runs once, without a shell, in the caller's working directory.
-Commands have a 60-second timeout. With `send_input: false` (default), stdin is closed.
+Commands have a 60-second timeout. Fitness closes stdin when `send_input` is false,
+the default.
 With `send_input: true`, stdin receives JSON:
 
 ```json
 {"config": {}, "selections": [{"id": "selection-0", "rules": ["broken-link"], "config": {}}]}
 ```
 
-Top-level config is invocation-wide; selections hold function settings. Omitted
-rules become `null`. Adapters interpret configuration and selectors; see the
-[adapter guide](adapters.md). Config is not sent when input is disabled.
+Top-level config applies to the whole invocation. Selections hold each function's
+settings. Omitted rules become `null`. Adapters interpret configuration and
+selectors. See the [adapter guide](adapters.md). Fitness sends no configuration
+when input is disabled.
 
-Each selection has an opaque, temporary `id`, unique within the invocation.
-It identifies one function's complete selection, not each individual rule string.
-Adapters echo these IDs for attribution; do not interpret or persist them.
+Each selection has a temporary `id`, unique within the invocation. It identifies
+one function's complete selection. Adapters return these IDs to assign findings
+to functions. Do not interpret or persist the IDs.
 
-Successful integrations exit **0**, even when findings exist, and emit only a flat
+Successful integrations exit with code 0, even when findings exist, and emit only a flat
 JSON array on stdout. Send diagnostics to stderr. An empty array means zero
-violations. Nonzero exits, timeouts, and malformed output are evaluation errors;
-partial results are discarded. Wrappers must normalize native tool exit codes.
+violations. Fitness treats nonzero exits, timeouts, and malformed output as
+evaluation errors and discards partial results. Wrappers must translate native
+tool exit codes to this convention.
 
 ```json
 [
@@ -102,45 +105,46 @@ partial results are discarded. Wrappers must normalize native tool exit codes.
 ]
 ```
 
-Filename/location are optional; coordinates are one-based. The tool name must
-match the invoked tool. A function passes when its finding count <= its limit.
+Filename and location are optional. Row and column numbers start at one. The tool
+name must match the invoked tool. A function passes when its finding count is at
+or below its limit.
 
-`selection_ids` optionally identifies every function that counts this offender.
+Use `selection_ids` to list every function that counts this offender.
 An offender counts once per listed selection, even when several selectors within
 that selection match. IDs must be unique in the list and belong to selections
 sent to this tool. An empty list counts nowhere. Unknown or duplicate IDs are
 evaluation errors. When `selection_ids` is omitted or null, Fitness uses exact
-reported `rule_id` matching (or all findings when a function omits rules).
+reported `rule_id` matching. A function that omits rules counts all findings in this fallback mode.
 This fallback also supports integrations with `send_input: false`.
 
-`guidance_selection_id` optionally chooses guidance from one of the finding's
+Use `guidance_selection_id` to choose guidance from one of the finding's
 `selection_ids`. Fitness shows that guidance with the diagnostic, even if the
 chosen function passes its limit. Without this field, guidance comes from each
 counted function. If the chosen function has no guidance, none is shown.
-The adapter decides specificity and overlap; Fitness only resolves references
+The adapter decides specificity and overlap. Fitness resolves references
 and applies each function's independent limit. Report one finding per offender,
 with all matching IDs, rather than duplicating findings per selector.
 
-CLI exit codes: **0** valid/passing, **1** violations, **2** configuration/execution
-error. Check prints only failures or `success`. No matching or automated functions
-also yields `success`; this does not imply manual expectations were evaluated.
+The CLI exits with code 0 when validation or checks pass, 1 for violations, and 2
+for configuration or execution errors. Check prints only failures or `success`.
+It also prints `success` when no automated functions match. Fitness does not
+evaluate manual expectations.
 
 ## Python API
 
 `fitness.features.lint.contract.lint_fitness_functions(path)` loads and validates
-fitness functions offline, returning shared `FitnessFunctions` data including
-source locations and overlap warnings. The check contract exposes
+fitness functions offline. It returns `FitnessFunctions` with source locations
+and overlap warnings. The check contract exposes
 `check_fitness_functions(fitness_functions, execute_adapter=..., type_=...)`,
 returning `CheckResult` objects whose findings include resolved `guidance`.
-Both APIs raise `FitnessError` for errors;
-neither prints output nor exits the process.
+Both raise `FitnessError` for errors. Neither prints output nor exits the process.
 
 `fitness.features.context.contract.select_context(fitness_functions, name)` accepts
 validated definitions and returns a `ContextResult` containing the context name
-and selected source-located functions. Use `.markdown()` for concise instructions
+and selected functions with their source locations. Use `.markdown()` for instructions
 or `.model_dump_json()` for full JSON. Unknown contexts raise `FitnessError`.
 
-`execute_adapter` accepts a command and optional JSON stdin and returns stdout;
-its default process transport is also available through the check contract.
-Tool remains the YAML command definition; adapter describes the executable
-integration capability. Shared domain models live in `fitness.contracts`.
+`execute_adapter` accepts a command and optional JSON stdin and returns stdout.
+The check contract also provides `execute_adapter_process`, which runs the command
+in a subprocess. `Tool` holds the YAML command definition. An adapter is the
+program that command runs. Shared domain models live in `fitness.contracts`.

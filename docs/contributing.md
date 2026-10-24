@@ -1,13 +1,12 @@
 # Contributing to Fitness
 
-Project policies live in [fitness/functions](../fitness/functions/), with
-integrations in [fitness/config.yaml](../fitness/config.yaml). Read those definitions
-for the current rules and guidance.
+Read [fitness/functions](../fitness/functions/) for project rules and guidance.
+[fitness/config.yaml](../fitness/config.yaml) registers the tools.
 
 ## Development workflow
 
 CLI output snapshots use Syrupy and live in `tests/__snapshots__/`.
-Review output changes there. To intentionally update the context snapshot, run
+Review output changes there. To update the context snapshot, run
 `uv run pytest tests/test_context_cli.py -n 0 --no-cov --snapshot-update`.
 
 Run `just setup`, then `just update-runner` to initialize the non-editable CLI at
@@ -15,15 +14,15 @@ Run `just setup`, then `just update-runner` to initialize the non-editable CLI a
 `just update-runner` replaces it after tests pass. See the [justfile](../justfile)
 for individual commands.
 
-`just check` runs source and adapter tests, definition/format validation, and fitness
-evaluation. Pytest-xdist uses up to four workers; batched import cases share one
-`xdist_group` with `loadgroup` scheduling. Pure adapter logic is tested directly;
-native execution and JSON handling retain real subprocess tests. Fixtures are in
-`fitness/tool/conftest.py`. Use `uv run pytest -n 0` for serial debugging.
+`just check` runs tests, validates definitions and formatting, and evaluates fitness
+functions. Pytest-xdist uses up to four workers. Batched import tests share one
+`xdist_group` with `loadgroup` scheduling. Tests call adapter logic directly and
+run real subprocesses to check native tools and JSON handling. Fixtures are in
+`fitness/tool/conftest.py`. Use `uv run pytest -n 0` to debug tests without parallel workers.
 
 ## Open prototype questions
 
-- Generate native configuration versus reference existing tool configuration.
-- File-level defaults for type/tool.
-- Config merging, conflicting selections, and compatible adapter batching.
-- Richer completion/error reporting and partial failures.
+- Should Fitness generate native tool configuration or reference existing files?
+- Should definition files allow default types and tools?
+- How should adapters merge configuration, reject conflicts, and batch compatible selections?
+- How should Fitness report completion, errors, and partial failures?

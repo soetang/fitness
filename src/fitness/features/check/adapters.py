@@ -11,7 +11,7 @@ ExecuteAdapter = Callable[[list[str], str | None], str]
 
 
 class AdapterFinding(Finding):
-    """Accept optional adapter-owned attribution using invocation-local IDs."""
+    """Read optional selection IDs assigned by the adapter."""
 
     selection_ids: list[Text] | None = None
     guidance_selection_id: Text | None = None
@@ -69,7 +69,7 @@ def _run_selected_tool(
 
 
 def _validate_attribution(finding: AdapterFinding, functions: dict[str, Function]) -> None:
-    """Reject ambiguous or foreign references before evaluating any findings."""
+    """Reject duplicate, unknown, or invalid guidance selection IDs."""
     ids = finding.selection_ids
     if ids is not None:
         if len(ids) != len(set(ids)):
