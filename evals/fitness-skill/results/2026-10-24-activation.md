@@ -1,0 +1,147 @@
+# Natural skill discovery evaluation, 2026-10-24
+
+## Setup
+
+This follows the [documentation-channel comparison](2026-10-24-channels.md).
+Seven variants each ran five scenarios three times using GPT-6 Luna with default
+settings: 105 measured runs. Four sessions ran concurrently in shuffled order.
+Unlike previous experiments, the prompt did not request a skill read. Skills were
+available through OpenCode's project discovery, letting the agent choose whether
+to load them. Runtime setup stayed in fixture instructions.
+
+All variants used the same CLI package and actionable empty-context errors.
+File-based variants used the evaluation entry point with `docs` unregistered.
+No-skill and CLI-guided variants retained CLI docs. This is a comparison of whole
+guidance setups, not an isolation of skill descriptions from CLI availability.
+
+Candidates were frozen before evaluation:
+
+- No preinstalled skill.
+- Adapter-first: the previous 1,569-token bundle.
+- Lean adapter-first: 1,442 tokens after another unslop pass, preserving routing
+  and contract details.
+- CLI-conditional: the previous 86-token adapter-first/otherwise CLI router.
+- Adapter-only CLI skill: 64 tokens, advertised for adapter protocol work.
+- Two CLI skills: 116 tokens, separating adapter implementation from function
+  authoring.
+- Adapter-only file skill: the same adapter description, with a bundled guide
+  byte-identical to `docs adapters` output. Its complete bundle is 2,498 tokens,
+  including additional reference files retained as link targets. Those files can
+  introduce extra retrieval compared with the CLI topic alone.
+
+Token estimates use `cl100k_base`, including frontmatter and bundled references.
+CLI skill estimates exclude documentation fetched later. New skill text received
+an unslop pass; copied CLI documentation remained unchanged.
+
+One lean adapter-first build-adapter run encountered an OpenCode wait-request
+timeout. Its collected session ended with an incomplete assistant response. A
+fresh run replaced it as repetition 3 and passed. The original error remains in
+the raw index; the replacement was run alone. No graded failure was replaced.
+
+## Results
+
+Each mean gives equal weight to 15 runs. Provider input, output, and cache-read
+counts remain separate. They do not establish monetary cost without prices.
+
+| Variant | Passed | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No preinstalled skill | 15/15 | 9,351 | 834 | 40,832 | 8.53 |
+| Adapter-first | 15/15 | 10,385 | 801 | 50,825 | 9.87 |
+| Lean adapter-first | 15/15 | 9,997 | 787 | 39,723 | 8.13 |
+| CLI-conditional | 15/15 | 8,753 | 763 | 40,474 | 8.40 |
+| Adapter-only CLI | 15/15 | 10,880 | 861 | 52,941 | 10.40 |
+| Two CLI skills | 14/15 | 10,888 | 813 | 51,465 | 10.27 |
+| Adapter-only file | 15/15 | 10,484 | 870 | 46,089 | 8.13 |
+
+Lean adapter-first reduced mean input by 3.7%, output by 1.8%, cache reads by 21.8%,
+and steps by 17.6% relative to adapter-first in this batch. Both passed every task.
+This supports retaining the lean candidate for further comparison, not assuming
+an 8.1% smaller bundle will always yield those session savings.
+
+CLI-conditional had the lowest mean input and output, with input 6.4% below
+no-skill. Lean adapter-first had the lowest mean cache reads. No single result
+establishes a universal winner across models and projects.
+
+The two-skill failure changed an existing broad expectation's context membership
+despite the requirement to preserve it. Neither skill loaded in that run. This
+does not establish that splitting skills caused the failure.
+
+## Observed activation
+
+Adapter tasks comprise build-adapter and jsonl-adapter, six runs per variant.
+The other three scenarios comprise nine runs. Counts below are runs with a
+completed relevant skill-tool call, not merely advertised skills or attempted
+calls. Direct file reads are recorded separately in the measurements.
+
+| Setup | Adapter skill loaded in adapter tasks | Adapter skill loaded in other tasks |
+| --- | ---: | ---: |
+| Adapter-only CLI | 6/6 | 8/9 |
+| Adapter-only file | 6/6 | 8/9 |
+| Two CLI skills | 6/6 | 0/9 |
+
+Narrow descriptions alone did not limit adapter-only activation. In the CLI
+variant, all existing-tool authoring and threshold-budget runs loaded the adapter
+skill and fetched adapter docs. Context runs sometimes loaded it without fetching
+the guide. The file variant also retrieved adapter references for ordinary tasks.
+
+With two skills, the function skill loaded in five of nine non-adapter runs.
+Across the batch it loaded eight times, so some adapter tasks also used function
+guidance. Splitting skills improved adapter selection but did not reduce overall
+mean tokens or steps relative to the simpler controls.
+
+The broad adapter-first skills loaded in every measured run. CLI-conditional
+loaded in 13/15 runs. Thus making skills discoverable did not generally eliminate
+routine guidance loading.
+
+| Variant | Mean reference reads | Mean docs shell calls |
+| --- | ---: | ---: |
+| No preinstalled skill | 0 | 0.73 |
+| Adapter-first | 1.53 | 0 |
+| Lean adapter-first | 1.47 | 0 |
+| CLI-conditional | 0 | 1.27 |
+| Adapter-only CLI | 0 | 1.00 |
+| Two CLI skills | 0 | 1.07 |
+| Adapter-only file | 1.67 | 0 |
+
+These count explicit reads and recognized shell calls. A shell call may contain
+multiple commands. Skill availability, skill loading, and document retrieval are
+different observations; no retrieval count alone measures total context cost.
+
+## Relation to earlier findings
+
+Earlier forced-read runs favored task-complete adapter routing over fragmented
+references. The lean revision preserves that structure and performed better than
+its original in this natural-discovery batch. However, the original adapter-first
+now averaged 1.53 reference reads rather than the earlier 1.00, illustrating that
+prompting and stochastic behavior affect retrieval even with frozen documents.
+
+The earlier CLI improvements remain valuable: no-skill again passed all tasks.
+The new results do not support adding an adapter-only skill as a general token
+optimization. Two skills offered more selective activation, but selectivity alone
+did not improve end-to-end results. CLI-conditional remains a compact candidate.
+
+Samples are small development evaluations. Earlier results informed candidate
+design, and the new prompt changes activation behavior, so cross-batch differences
+cannot be attributed solely to prose changes. Elapsed times are retained in the
+measurements but not ranked: provider load, possible rate limits, concurrency,
+and the isolated retry prevent controlled latency comparisons.
+
+## Evidence
+
+[Per-run measurements](2026-10-24-activation.jsonl) include model, session ID,
+scenario, repetition, correctness, token categories, elapsed time, steps, and
+retrieval counts. Skill-tool counts in this file count attempts; the activation
+table above was checked against completed tool results. Reasoning counts are
+separate from output, and cache writes are retained separately.
+
+Raw evidence lives under `/tmp/opencode/fitness-skill-formats/`:
+
+- `activation-candidates/` and `activation-candidates.json`: frozen files,
+  content-token estimates, and hashes.
+- `activation-runs/run-index.json`: original 105 attempts, including the timeout.
+- `activation-retry/run-index.json`: replacement attempt.
+- `activation-index.json`: 105 measured records, mapping the retry to repetition 3.
+- `activation-summary.json`: per-case means and ranges.
+
+The excluded session is `ses_e90adc4ebffe7tknYNk0DjEKh8`. Harness support is commit
+`da13bb8`. No production skill was changed or selected by this experiment.

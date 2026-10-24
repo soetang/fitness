@@ -117,6 +117,9 @@ The [documentation-channel comparison](results/2026-10-24-channels.md) covers
 150 fresh runs with CLI docs unavailable to file-based skills and actionable
 empty-context errors for all variants. Its elapsed times are observational;
 concurrency and possible provider limits prevent a reliable speed ranking.
+The [natural-discovery comparison](results/2026-10-24-activation.md) tests lean
+adapter-first, adapter-only, and separate adapter/function skills without forced
+skill reads, including observed activation and 105 per-run measurements.
 
 Keep generated workspaces and transcripts under `/tmp/opencode/`. Only fixtures,
 prompts, graders, and summarized results belong in the repository. Preparation
