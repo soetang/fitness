@@ -30,13 +30,22 @@ just update-runner  # Install the runner. Rerun after checked changes.
 just check
 ```
 
+## Agent skill
+
+The [Fitness skill](.agents/skills/fitness/SKILL.md) guides agents through checks,
+fitness-function changes, context selection, and adapter development. OpenCode
+discovers it in this checkout. Ask your agent to load the `fitness` skill.
+
+To use it in another project, copy `.agents/skills/fitness/` into that project's
+`.agents/skills/` directory, or your agent's supported skill directory. Install
+the Fitness CLI separately. The skill uses the project's existing Fitness command.
+
 ## Planned work
 
 These ideas still need design decisions:
 
 - [ ] Deliver named agent contexts on file changes or events.
 - [ ] Define expectations for agent tool use through hooks.
-- [ ] Package a skill for using Fitness and adding functions and adapters.
 - [ ] Support shared and package-specific functions across multiple codebases.
 - [ ] Allow projects to reuse fitness functions from remote Git collections.
 
