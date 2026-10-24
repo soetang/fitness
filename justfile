@@ -24,7 +24,7 @@ fmt:
     @{{quiet}} just _format
 
 _format *args:
-    @config=$(uv run python fitness/tool/ruff/format_config.py) && uv run ruff format --config "$config" {{args}} .
+    @uv run ruff format {{args}} .
 
 typecheck: _runner-ready
     @"{{fitness_cli}}" check --type typing

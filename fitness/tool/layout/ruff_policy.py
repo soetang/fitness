@@ -4,17 +4,58 @@ import re
 import tomllib
 from pathlib import Path
 
+LINT_SETTINGS = {
+    "lint",
+    "select",
+    "ignore",
+    "extend-select",
+    "extend-ignore",
+    "fixable",
+    "unfixable",
+    "extend-fixable",
+    "extend-safe-fixes",
+    "extend-unsafe-fixes",
+    "per-file-ignores",
+    "extend-per-file-ignores",
+    "allowed-confusables",
+    "dummy-variable-rgx",
+    "explicit-preview-rules",
+    "external",
+    "future-annotations",
+    "ignore-init-module-imports",
+    "isort",
+    "logger-objects",
+    "mccabe",
+    "pep8-naming",
+    "pycodestyle",
+    "pydoclint",
+    "pydocstyle",
+    "pyflakes",
+    "pylint",
+    "pyupgrade",
+    "ruff",
+    "task-tags",
+    "typing-extensions",
+    "typing-modules",
+}
+
 
 def ruff_config_findings(root: Path) -> list[dict[str, str]]:
     results = []
     project = root / "pyproject.toml"
-    if project.is_file() and "ruff" in tomllib.loads(project.read_text()).get("tool", {}):
+    config = (
+        tomllib.loads(project.read_text()).get("tool", {}).get("ruff", {})
+        if project.is_file()
+        else {}
+    )
+    if any(key in LINT_SETTINGS or key.startswith("flake8-") for key in config):
         results.append(
             {
                 "tool": "layout",
                 "rule_id": "ruff-config-location",
                 "tool_message": (
-                    "Move Ruff configuration into fitness/config.yaml or fitness/functions/."
+                    "Move Ruff lint rules and settings into fitness/functions/. "
+                    "Formatting settings may stay in pyproject.toml."
                 ),
                 "filename": "pyproject.toml",
             }

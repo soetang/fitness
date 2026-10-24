@@ -15,8 +15,8 @@ functions:
     tool: layout
     rules: [fitness-owns-ruff-check]
     guidance: Remove direct ruff check commands from justfile recipes. Use the fitness recipe to lint. Use fmt to format.
-  - title: Keep Ruff configuration in fitness definitions
+  - title: Keep Ruff lint rules and settings in fitness definitions
     type: meta
     tool: layout
     rules: [ruff-config-location]
-    guidance: Put command and formatting settings in fitness/config.yaml. Put rule selections and settings in fitness/functions/. Do not add tool.ruff configuration to pyproject.toml.
+    guidance: Put lint rule selections and settings in fitness/functions/. Keep formatting settings in pyproject.toml under tool.ruff and tool.ruff.format. Run lint checks through Fitness and formatting through the standalone formatter.

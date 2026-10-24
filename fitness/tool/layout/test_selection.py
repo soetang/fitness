@@ -32,7 +32,7 @@ def test_selection_controls_all_layout_findings(
 ):
     write_file("tests/test_example_adapter.py", "")
     write_file("fitness/tool/example/adapter.py", "")
-    write_file("pyproject.toml", "[tool.ruff]\n")
+    write_file("pyproject.toml", '[tool.ruff.lint]\nselect = ["F"]\n')
     write_file("justfile", "lint:\n    ruff check .\n")
     result = evaluate(tmp_path, {"selections": [{"rules": cast(JsonValue, rules)}]})
     assert sorted(item["rule_id"] for item in result) == sorted(rules)

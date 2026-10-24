@@ -71,9 +71,16 @@ def test_adapter_tests_in_tool_are_allowed(tmp_path: Path, findings: Findings):
 
 @pytest.mark.parametrize(
     "configuration",
-    ["[tool.ruff]\n", "[tool.ruff]\nline-length = 100\n", '[tool.ruff.lint]\nselect = ["F"]\n'],
+    [
+        '[tool.ruff.lint]\nselect = ["F"]\n',
+        '[tool.ruff]\nselect = ["F"]\n',
+        '[tool.ruff]\nextend-ignore = ["F401"]\n',
+        "[tool.ruff.lint.pylint]\nmax-statements = 10\n",
+        '[tool.ruff.pydocstyle]\nconvention = "google"\n',
+        '[tool.ruff.flake8-quotes]\ninline-quotes = "single"\n',
+    ],
 )
-def test_rejects_ruff_configuration_in_pyproject(
+def test_rejects_ruff_lint_configuration_in_pyproject(
     tmp_path: Path, configuration: str, findings: Findings
 ):
     (tmp_path / "pyproject.toml").write_text(configuration)
@@ -81,6 +88,19 @@ def test_rejects_ruff_configuration_in_pyproject(
     assert len(result) == 1
     assert result[0]["rule_id"] == "ruff-config-location"
     assert result[0]["filename"] == "pyproject.toml"
+
+
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        "[tool.ruff]\n",
+        "[tool.ruff]\nline-length = 100\n",
+        '[tool.ruff.format]\nquote-style = "single"\nexclude = ["generated"]\n',
+    ],
+)
+def test_allows_ruff_format_configuration(tmp_path: Path, configuration: str, findings: Findings):
+    (tmp_path / "pyproject.toml").write_text(configuration)
+    assert findings(tmp_path) == []
 
 
 def test_allows_other_native_configuration(tmp_path: Path, findings: Findings):
