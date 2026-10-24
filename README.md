@@ -9,6 +9,8 @@ expectation as a fitness function with a configurable violation limit.
 - `fitness docs functions` explains definitions and CLI commands offline.
 - `fitness docs adapters` provides the complete adapter guide, including definitions.
 
+Run `fitness` or `fitness --help` to see commands and choose a guide. Both exit successfully.
+
 ## Quick start
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).

@@ -10,6 +10,19 @@ from fitness.cli import create_app
 from fitness.contracts import FitnessError
 
 
+def test_no_command_shows_help_successfully():
+    runner = CliRunner()
+    app = create_app()
+    bare = runner.invoke(app, [])
+    help_result = runner.invoke(app, ["--help"])
+    assert bare.exit_code == help_result.exit_code == 0
+    assert bare.stdout == help_result.stdout
+    assert not bare.stderr
+    assert "fitness docs adapters" in bare.stdout
+    assert "fitness docs functions" in bare.stdout
+    assert runner.invoke(app, ["unknown-command"]).exit_code == 2
+
+
 def test_lint_is_offline(definitions_path: Path):
     def forbidden_runner(command: list[str], stdin: str | None):
         pytest.fail("lint must never execute a tool")
