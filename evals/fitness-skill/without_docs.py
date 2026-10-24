@@ -3,6 +3,8 @@
 from fitness.cli import create_app
 
 app = create_app()
+if app.registered_callback is not None:
+    app.registered_callback.epilog = None
 app.registered_commands = [
     command
     for command in app.registered_commands

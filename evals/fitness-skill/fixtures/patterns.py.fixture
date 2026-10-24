@@ -1,4 +1,4 @@
-"""Project-local pattern scanner; see the workspace README for supported settings."""
+"""Scan project files for configured patterns."""
 import glob
 import json
 from pathlib import Path

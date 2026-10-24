@@ -3,12 +3,14 @@
 Standalone agent evaluations with offline fixtures; these are not pytest tests. `evals.json`
 contains five scenarios. Run each candidate on fresh, identically prepared
 workspaces with the same model and execution settings.
-Each fixture's `AGENTS.md` defines its Python runtime command. Environment setup
+Each fixture's `AGENTS.md` defines its Python runtime and Fitness commands. Environment setup
 belongs to the fixture, not the skill being evaluated.
 
-Task prompts do not prescribe reading README.md. Fixture READMEs document native
-tools, not the Fitness executable; advertise that command through AGENTS.md using
-`--instructions instructions/cli-command.md` when evaluating explicit CLI guidance.
+Task prompts do not prescribe reading README.md. Fixture READMEs describe project
+layout and ordinary native-tool usage, not adapter contracts or task-preservation
+instructions. Existing source and definitions remain available for inspection.
+The Fitness executable is advertised in every fixture's AGENTS.md. Optional
+`--instructions instructions/cli-command.md` adds proactive CLI/help guidance.
 Agents may choose to read project files. Reports from the earlier README-directed
 protocol are marked and must not be pooled with corrected-protocol results.
 

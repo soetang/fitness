@@ -1,4 +1,4 @@
-"""Native TODO scanner with diagnostic exit codes, not a Fitness adapter."""
+"""List unfinished TODO markers in documentation."""
 import argparse
 import glob
 import json

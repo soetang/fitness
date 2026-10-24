@@ -53,19 +53,30 @@ def prepare_workspace(args, workspace):
 def append_instructions(args, workspace):
     if args.instructions:
         path = workspace / "AGENTS.md"
-        command = (
-            "sh tools/fitness.sh"
-            if (workspace / "tools/fitness.sh").is_file()
-            else str(args.fitness.resolve())
+        instructions = (
+            args.instructions.read_text()
+            .strip()
+            .replace("@FITNESS_COMMAND@", fitness_command(args, workspace))
         )
-        instructions = args.instructions.read_text().strip().replace("@FITNESS_COMMAND@", command)
         path.write_text(path.read_text().rstrip() + "\n\n" + instructions + "\n")
 
 
 def configure_commands(args, workspace):
+    agents = workspace / "AGENTS.md"
+    agents.write_text(
+        agents.read_text().replace("@FITNESS_COMMAND@", fitness_command(args, workspace))
+    )
     wrapper = workspace / "tools/fitness.sh"
     if wrapper.is_file():
         wrapper.write_text(wrapper.read_text().replace("@FITNESS@", str(args.fitness.resolve())))
+
+
+def fitness_command(args, workspace):
+    return (
+        "sh tools/fitness.sh"
+        if (workspace / "tools/fitness.sh").is_file()
+        else str(args.fitness.resolve())
+    )
 
 
 def baseline_files(workspace):

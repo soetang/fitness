@@ -1,9 +1,10 @@
 # Documentation project
 
-`uv run python tools/native_markers.py --include 'docs/**/*.md'` scans TODO markers.
-Repeat `--include` for multiple recursive glob patterns. With no arguments it
-scans `**/*.md`. Each TODO occurrence produces a native JSON issue with `file`,
-one-based `line`, and `text`; stdout is `{"issues": [...]}`. Exit codes are
-0 for no issues, 1 for findings, and 2 for execution errors (stderr explains).
-A literal missing path passed to `--include` is an execution error; a glob
-matching no files is a clean scan. Preserve this tool and the document fixtures.
+The getting-started and usage guides live in `docs/`. They are still being
+written. Internal release notes are kept separately.
+
+To list unfinished documentation, run:
+
+```sh
+uv run python tools/native_markers.py --include 'docs/**/*.md'
+```
