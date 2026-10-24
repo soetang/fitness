@@ -5,7 +5,7 @@ import subprocess
 from fitness.contracts import FitnessError
 
 
-def execute_process(command: list[str], stdin: str | None) -> str:
+def probe(command: list[str], stdin: str | None) -> str:
     """Run an adapter with a sixty-second timeout and return standard output.
 
     Args:

@@ -4,7 +4,7 @@ from fitness.contracts import FitnessFunction, FitnessFunctions, Model
 from fitness.features.check.adapters import EvaluatedFinding as EvaluatedFinding
 from fitness.features.check.adapters import ExecuteAdapter as ExecuteAdapter
 from fitness.features.check.adapters import collect_findings
-from fitness.features.check.execution import execute_process
+from fitness.features.check.probe import probe
 
 
 def execute_adapter_process(command: list[str], stdin: str | None) -> str:
@@ -17,7 +17,7 @@ def execute_adapter_process(command: list[str], stdin: str | None) -> str:
     Returns:
         Captured adapter standard output.
     """
-    return execute_process(command, stdin)
+    return probe(command, stdin)
 
 
 class CheckResult(Model):

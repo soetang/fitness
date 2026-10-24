@@ -8,6 +8,14 @@ Fitness uses these terms:
   security, maintainability, or problem. Each function has one type, and users choose the names.
 - **Tool**: a named command definition referenced by functions. Integrations
   interpret native configuration and translate results into common findings.
+- **Fitness adapter**: a program that translates a tool's diagnostics into Fitness
+  findings. Use the full name when "adapter" could refer to another integration.
+- **Probe**: gather findings by invoking a Fitness adapter. For example, probing
+  documentation links reports broken links without deciding whether their count
+  is acceptable. Prefer "probe" over "execution" for this step.
+- **Function evaluation**: comparison of a function's attributed finding count
+  with its limit. For example, two broken links exceed a limit of one, so the
+  function fails even though the adapter ran successfully.
 - **Tool rule / rule ID**: an identifier understood by a tool, such as
   `broken-link`. A fitness function can reference multiple IDs through `rules`.
 - **Guidance**: optional plain-text advice that supplements tool messages,
