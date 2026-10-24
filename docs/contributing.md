@@ -20,7 +20,7 @@ functions. Pytest-xdist uses up to four workers. Batched import tests share one
 run real subprocesses to check native tools and JSON handling. Fixtures are in
 `fitness/tool/conftest.py`. Use `uv run pytest -n 0` to debug tests without parallel workers.
 
-## Open prototype questions
+## Open design questions
 
 - Should Fitness generate native tool configuration or reference existing files?
 - Should definition files allow default types and tools?

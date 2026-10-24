@@ -1,6 +1,6 @@
 # Fitness
 
-Fitness is a CLI prototype for checking codebase expectations. Define each
+Fitness is a CLI for checking codebase expectations. Define each
 expectation as a fitness function with a configurable violation limit.
 
 - `fitness lint` validates definitions offline.

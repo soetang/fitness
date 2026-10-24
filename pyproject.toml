@@ -1,7 +1,7 @@
 [project]
 name = "fitness"
 version = "0.1.0"
-description = "A small fitness-function CLI prototype"
+description = "A CLI for defining and checking codebase expectations"
 requires-python = ">=3.11"
 dependencies = ["typer>=0.16", "pydantic>=2", "pyyaml>=6"]
 
