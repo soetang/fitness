@@ -20,6 +20,12 @@ functions. Pytest-xdist uses up to four workers. Batched import tests share one
 run real subprocesses to check native tools and JSON handling. Fixtures are in
 `fitness/tool/conftest.py`. Use `uv run pytest -n 0` to debug tests without parallel workers.
 
+## Agent skill evaluations
+
+The [standalone skill evals](../evals/fitness-skill/README.md) measure agent task
+correctness and token usage with and without the bundled skill. They run
+separately from pytest and `just check`.
+
 ## Open design questions
 
 - Should Fitness generate native tool configuration or reference existing files?

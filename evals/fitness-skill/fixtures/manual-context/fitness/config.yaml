@@ -1,0 +1,16 @@
+description: Maintenance expectations and reusable pattern scanner.
+contexts: [maintenance]
+tools:
+  patterns:
+    command: [uv, run, python, tools/patterns.py]
+    send_input: true
+functions:
+  - title: Avoid broad API debt
+    type: maintainability
+    tool: patterns
+    rules: [API]
+    limit: 0
+    guidance: Review the broader API migration plan.
+  - title: Review maintenance impact
+    type: maintainability
+    guidance: Review operational and maintenance consequences with the owner.

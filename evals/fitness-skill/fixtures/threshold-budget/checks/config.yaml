@@ -1,0 +1,14 @@
+description: Payload expectations and file measurement adapter.
+tools:
+  sizes:
+    command: [uv, run, python, tools/sizes.py]
+    send_input: true
+functions:
+  - title: Keep reference files nonempty
+    type: maintainability
+    tool: sizes
+    rules: [empty]
+    config:
+      roots: [reference]
+    limit: 0
+    guidance: Restore the required reference content.

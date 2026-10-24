@@ -1,0 +1,2 @@
+first = deprecated_api("first")
+second = deprecated_api("second")

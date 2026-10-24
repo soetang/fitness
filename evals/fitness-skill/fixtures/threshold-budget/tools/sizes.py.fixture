@@ -1,0 +1,30 @@
+"""Measure exact bytes for each requested file selection."""
+import json
+from pathlib import Path
+import sys
+
+findings = []
+for selection in json.load(sys.stdin)["selections"]:
+    config = selection["config"]
+    rules = selection["rules"] or ["oversized", "empty"]
+    if set(config) - {"roots", "max_bytes"} or set(rules) - {"oversized", "empty"}:
+        sys.exit("Unsupported settings or rules")
+    threshold = config.get("max_bytes", 64)
+    roots = config.get("roots", ["payloads"])
+    if not isinstance(threshold, int) or not isinstance(roots, list):
+        sys.exit("Expected integer max_bytes and list roots")
+    files = set()
+    for root in roots:
+        path = Path(root)
+        if not path.exists():
+            sys.exit(f"Missing root: {root}")
+        files.update(p for p in path.rglob("*") if p.is_file()) if path.is_dir() else files.add(path)
+    for path in sorted(files):
+        size = len(path.read_bytes())
+        for rule in rules:
+            if (rule == "oversized" and size > threshold) or (rule == "empty" and size == 0):
+                findings.append({"id": selection["id"], "tool": "sizes", "rule_id": rule,
+                                 "filename": path.as_posix(),
+                                 "tool_message": f"{size} bytes: {rule}",
+                                 "location": {"row": 1, "column": 1}})
+print(json.dumps(findings))

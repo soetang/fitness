@@ -1,0 +1,1 @@
+label = "é"; first = deprecated_api("one"); second = deprecated_api("two")

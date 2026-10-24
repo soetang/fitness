@@ -1,0 +1,12 @@
+description: Python project expectations and scanner registration.
+tools:
+  patterns:
+    command: [uv, run, python, tools/patterns.py]
+    send_input: true
+functions:
+  - title: Avoid debug markers
+    type: maintainability
+    tool: patterns
+    rules: [DEBUG]
+    limit: 0
+    guidance: Remove debug markers before shipping.

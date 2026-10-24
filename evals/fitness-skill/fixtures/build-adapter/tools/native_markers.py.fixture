@@ -1,0 +1,28 @@
+"""Native TODO scanner with diagnostic exit codes, not a Fitness adapter."""
+import argparse
+import glob
+import json
+from pathlib import Path
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--include", action="append")
+args = parser.parse_args()
+issues = []
+try:
+    paths = set()
+    for pattern in args.include or ["**/*.md"]:
+        if not glob.has_magic(pattern) and not Path(pattern).exists():
+            raise FileNotFoundError(pattern)
+        paths.update(glob.glob(pattern, recursive=True))
+    for filename in sorted(paths):
+        if not Path(filename).is_file():
+            continue
+        for line, text in enumerate(Path(filename).read_text().splitlines(), 1):
+            for _ in range(text.count("TODO")):
+                issues.append({"file": filename, "line": line, "text": text.strip()})
+except (OSError, UnicodeError) as error:
+    print(str(error), file=sys.stderr)
+    sys.exit(2)
+print(json.dumps({"issues": issues}))
+sys.exit(1 if issues else 0)

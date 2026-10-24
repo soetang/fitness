@@ -1,0 +1,29 @@
+"""Project-local pattern scanner; see the workspace README for supported settings."""
+import glob
+import json
+from pathlib import Path
+import re
+import sys
+
+PATTERNS = {"EVAL": r"\beval\s*\(", "DEBUG": r"\bDEBUG\b",
+            "API": r"\bdeprecated_api\s*\(", "DEPRECATED": r"\bdeprecated_api\s*\("}
+findings = []
+for selection in json.load(sys.stdin)["selections"]:
+    rules = selection["rules"] or list(PATTERNS)
+    config = selection["config"]
+    if set(config) - {"include"} or set(rules) - set(PATTERNS):
+        sys.exit("Unsupported scanner settings or rules")
+    files = sorted({p for pattern in config.get("include", ["src/**/*.py"])
+                    for p in glob.glob(pattern, recursive=True) if Path(p).is_file()})
+    for filename in files:
+        for row, line in enumerate(Path(filename).read_text().splitlines(), 1):
+            hits = {}
+            for rule in rules:
+                for match in re.finditer(PATTERNS[rule], line):
+                    hits.setdefault(match.start(), rule)
+            for column, rule in sorted(hits.items()):
+                findings.append({"tool": "patterns", "rule_id": rule,
+                                 "tool_message": f"Remove {rule} usage",
+                                 "id": selection["id"], "filename": filename,
+                                 "location": {"row": row, "column": column + 1}})
+print(json.dumps(findings))
