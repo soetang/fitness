@@ -126,6 +126,67 @@ cannot be attributed solely to prose changes. Elapsed times are retained in the
 measurements but not ranked: provider load, possible rate limits, concurrency,
 and the isolated retry prevent controlled latency comparisons.
 
+## Follow-up: routing in main CLI help, no skill
+
+One additional setup ran separately after the comparison above: no installed skill,
+with adapter-first routing in the main CLI help. Bare `fitness` now prints that
+help and exits 0, matching `fitness --help`. The help directs new adapter work to
+`fitness docs adapters`, including function definitions, and other function
+authoring to `fitness docs functions`. The change is commit `5a6517e`.
+
+This follow-up used the same five scenarios, three fresh Luna runs each, default
+settings and four workers. No prompt requested help or documentation. All 15 runs
+completed without infrastructure errors or replacements. The earlier controls were
+not rerun, so comparisons below are across batches, not concurrent controls.
+
+| Setup | Passed | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier no-skill control | 15/15 | 9,351 | 834 | 40,832 | 8.53 |
+| Earlier CLI-conditional | 15/15 | 8,753 | 763 | 40,474 | 8.40 |
+| No skill, routing in help | 13/15 | 8,666 | 782 | 38,494 | 8.33 |
+
+All six adapter runs explicitly invoked `fitness --help`, received the routing
+text, fetched adapter docs, and passed. Two JSON Lines runs also fetched function
+docs, despite the adapter topic already containing them. One first attempted the
+docs command using an invalid relative executable path, then corrected it.
+There were nine recognized docs shell calls overall, including that failed
+attempt, for a mean of 0.60. No skill or reference-file reads occurred.
+
+None of the nine non-adapter runs opened main help. No run used bare `fitness`,
+so these evaluations do not exercise the new no-argument success behavior; the
+CLI behavioral test verifies it separately.
+
+Both failures were in context and overlap:
+
+- Repetition 1 encountered the empty-context error, then added membership to an
+  existing broad expectation that should have remained unchanged.
+- Repetition 3 ran lint and check but never requested the context. Membership
+  remained missing, so the grader's context request failed. The corrective message
+  could not help an agent that never invoked that command.
+
+The passing context repetition did encounter the corrective error and repaired
+the intended membership. A detailed action-trace review found that repetition 1
+initially omitted membership, then responded to the error by adding it to all
+three functions. Its final response claimed the broad expectation was preserved.
+Repetition 3 also claimed the manual expectation was in the context despite
+neither adding membership nor requesting context output. These are overbroad
+correction and unverified-completion failures. Neither failing run fetched the
+changed help text or any CLI documentation, so the traces do not show the new
+routing instructions causing either mistake.
+
+Main help offers task routing when consulted, but this
+sample does not support it as a reliable replacement for guidance across all
+tasks. The lower token means include two unsuccessful tasks and should not be
+treated as an efficiency win. The different pass count also does not establish
+that adding help caused a regression: these are small, separate stochastic
+batches. Timing remains observational and is not ranked.
+
+[Follow-up per-run measurements](2026-10-24-help-routing.jsonl) contain the 15
+additional runs, labeled `without-skill-help-routing`. Raw sessions and grades are
+in `/tmp/opencode/fitness-skill-formats/help-routing-runs/`; the run index is
+`help-routing-runs/run-index.json` and the summary is `help-routing-summary.json`.
+The original 105-run measurements below remain separate.
+
 ## Evidence
 
 [Per-run measurements](2026-10-24-activation.jsonl) include model, session ID,
