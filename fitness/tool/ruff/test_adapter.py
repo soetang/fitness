@@ -160,7 +160,9 @@ def test_most_specific_selector_wins(
         "--select",
         ",".join(selectors),
     ]
-    findings = adapter_module._normalize_findings(prefix_diagnostics, selectors)
+    findings = adapter_module._normalize_findings(
+        prefix_diagnostics, [adapter_module.Selection(rules=selectors, config={})]
+    )
     assert [f["rule_id"] for f in findings] == [expected]
     assert findings[0]["tool_message"].startswith("F401:")
 

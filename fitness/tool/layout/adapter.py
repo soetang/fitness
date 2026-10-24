@@ -37,6 +37,7 @@ class FileLengthSettings(Settings):
 
 
 class Selection(Settings):
+    id: str | None = None
     rules: list[str] | None = None
     config: dict[str, JsonValue] = Field(default_factory=dict)
 

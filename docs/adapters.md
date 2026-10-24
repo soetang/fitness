@@ -1,8 +1,10 @@
 # Writing an adapter
 
 An adapter runs a native tool and translates its diagnostics into Fitness
-findings. Keep tool-specific rule selection and configuration handling here;
-the core maps reported `tool` + `rule_id` values exactly.
+findings. Keep tool-specific rule selection and configuration handling here.
+Use selection IDs to tell Fitness which expectations count each finding and
+which expectation supplies its guidance. Adapters without attribution use exact
+`tool` + `rule_id` matching.
 
 ## Registration
 
@@ -38,10 +40,16 @@ violation: report each actual offender.
 ## Ruff example
 
 [`fitness/tool/ruff/adapter.py`](../fitness/tool/ruff/adapter.py) accepts native rule IDs and
-families such as `F`, `UP`, and `SIM`. Across the selected invocation, the most
-specific matching selector wins: `F401` before `F4` before `F`; `ALL` is least
-specific. It emits that selector as `rule_id` and retains the concrete native
-code in the message, such as `F401: Imported module is unused.`
+families such as `F`, `UP`, and `SIM`. With request selection IDs, it emits the
+native code as `rule_id` and attributes each offender to every matching selection,
+once per selection. Each function applies its own limit: `F: limit 0` still fails
+on an unused import even alongside `F401: limit 1`.
+
+Guidance comes from the most-specific matching selection: `F401` before `F4`
+before `F`, then `ALL`, then omitted rules. Ties use request order. Guidance
+selection does not change counting, even when that selection passes its limit.
+For older callers without selection IDs, the adapter retains single-selector
+attribution using the most-specific match across the invocation.
 
 Tool config becomes top-level Ruff settings; function config becomes settings
 under `lint`. The adapter encodes these as TOML overrides. Compatible settings
