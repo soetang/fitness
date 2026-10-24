@@ -2,11 +2,10 @@
 
 ## Process boundary
 
-Fitness invokes each selected tool once without a shell, in the caller's working
-directory. Fitness imposes no timeout; a probe waits for completion.
-Stdin, stdout, and stderr use UTF-8.
-Invalid UTF-8 on either output stream is an evaluation error, even on a
-successful exit.
+Commands are argument lists. Fitness invokes each selected tool once without a
+shell in the caller's working directory. Probes wait for completion with no timeout. Stdin, stdout, and stderr
+use UTF-8. Invalid UTF-8 on either output stream is an evaluation error even if
+the process exits successfully.
 
 ## Input
 
@@ -22,42 +21,25 @@ With `send_input: false`, the default, Fitness closes stdin. With
 }
 ```
 
-The request contains only `selections`. Each selection represents one selected
-fitness function's rules and configuration and always includes `config`: the
-function's adapter-specific settings, or `{}` when no settings are supplied.
-Omitted function rules become `null`. The adapter interprets selectors and native
-settings. YAML tool definitions accept only `command` and `send_input`.
+The request contains only `selections`, with no top-level `config`. Each selection
+represents one function and always includes its adapter-specific `config`, or `{}`
+if omitted. Omitted rules become `null`.
 
-For an adapter that supports an `include` setting, the first selection's settings
-come from a function such as:
+The first selection represents the [function example](functions.md#write-a-definition).
 
-```yaml
-description: Expectations for documentation links.
-functions:
-  - title: Keep documentation links working
-    type: documentation
-    tool: links
-    rules: [broken-link]
-    config:
-      include: ["docs/**"]
-    limit: 0
-```
+Fitness passes `config` unchanged. The adapter defines `include`, not Fitness.
+Configuration applies to all selectors in the function.
+Split functions when settings differ.
 
-Fitness passes `config` through unchanged. `include` is illustrative adapter
-configuration, not a built-in Fitness setting. Configuration belongs to the whole
-selection, including all its rule selectors. Split functions when their settings
-need to differ.
-
-Selection IDs are opaque, temporary, and unique within the invocation. Return
-the supplied IDs for attribution; do not construct, interpret, or persist them.
-A selection represents the whole function, not one individual rule string.
+Selection IDs are opaque, temporary, and unique within an invocation. Return the
+supplied IDs; do not construct, interpret, or persist them. Each identifies a
+whole function, not an individual rule.
 
 ## Output
 
-Successful adapters exit with code 0, including when they find violations, and
-write one flat JSON array to stdout. Write diagnostic logs to stderr. An empty
-array means no findings. Nonzero exits and malformed responses are
-evaluation errors; Fitness discards partial results.
+Adapters exit 0 even with violations and write one flat JSON array to stdout.
+An empty array means no findings. Send logs to stderr. Nonzero exits and malformed
+responses are evaluation errors; Fitness discards partial results.
 
 ```json
 [
@@ -68,35 +50,25 @@ evaluation errors; Fitness discards partial results.
     "id": "selection-0",
     "filename": "docs/guide.md",
     "location": {"row": 12, "column": 5}
-  },
-  {
-    "tool": "links",
-    "rule_id": "broken-link",
-    "tool_message": "Link target was not found.",
-    "id": "selection-1",
-    "filename": "docs/guide.md",
-    "location": {"row": 12, "column": 5}
   }
 ]
 ```
 
-`tool`, `rule_id`, and `tool_message` are required. The tool name must match the
-registered tool being invoked. Filename and location are optional. Row and column
-numbers start at one. Preserve the native rule ID and useful diagnostic text.
+`tool`, `rule_id`, and `tool_message` are required. `tool` must match the invoked
+registered tool. Filename and location are optional; rows and columns start at
+one. Preserve native rule IDs and useful diagnostic text.
 
 ## Attribution and guidance
 
-Each result's optional single `id` echoes the request selection ID for one
-function. It must belong to a selection sent to this tool; an unknown ID is an
-evaluation error. Emit a separate result for each function matching an offender,
-as above. Count that offender once within each function even if several of its
-selectors match. Each function independently applies its limit.
+Each result's optional `id` echoes a single selection sent to this tool. Unknown
+IDs are evaluation errors. Emit a separate result for each function matching an
+offender. Here, emit another result with `id: "selection-1"` for the same offender.
+Count it once per function even if several selectors match.
+Each function applies its own limit and displays only its own guidance, or none
+if absent.
 
 For legacy responses with `id` omitted or null, Fitness matches the reported rule
-ID exactly against each function's rules. A function with omitted rules counts
-all findings in this fallback mode. This compatibility fallback also supports
-`send_input: false`.
+ID exactly against each function's rules. Functions with omitted rules count all
+findings in this fallback, which also supports `send_input: false`.
 
-Each function uses only its own guidance. If it has no guidance, none is
-displayed. The adapter determines selector matches; Fitness resolves references
-and applies limits.
+The adapter matches selectors; Fitness resolves references and applies limits.

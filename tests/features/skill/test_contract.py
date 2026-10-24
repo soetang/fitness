@@ -39,5 +39,5 @@ def test_installed_skill_references_are_available_offline(tmp_path: Path):
     for document in skill.rglob("*.md"):
         links = re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8"))
         for link in links:
-            assert not link.startswith(("https://", "http://")), link
-            assert (document.parent / link).is_file(), (document, link)
+            target = document.parent / link.split("#", 1)[0]
+            assert target.is_file(), (document, link)

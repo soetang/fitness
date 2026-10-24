@@ -5,21 +5,8 @@ description: Create or change Fitness functions that express codebase expectatio
 
 # Fitness
 
-A fitness function defines an expectation. A probe gathers findings; evaluation
-compares each function's finding count with its limit.
+A fitness function defines an expectation and a limit on findings.
 
-1. Work from the target repository's root. Read its instructions and existing
-   fitness definitions.
-2. Establish the expectation, what counts as one offender, and the intended limit.
-   Look for an existing function or tool before adding one.
-3. Read [Writing fitness functions](references/functions.md) before editing a
-   definition. It covers fields, examples, contexts, and validation.
-4. If a new integration is needed, read [Adapter setup](references/adapters.md)
-   and the [input/output contract](references/adapter-contract.md). Keep native
-   tool behavior in the adapter. Discuss protocol changes before implementing them.
-5. Lint the definitions and check the expectation with both an offender and a
-   compliant example. Run the project's required checks and report the outcome.
-
-Keep project rules in their definitions and link to them. Read specific adapters'
-fitness functions for supported selectors and settings. Do not weaken an
-expectation merely to make a check pass.
+Read [Writing fitness functions](references/functions.md) for definitions,
+context, and CLI commands. For tool integration, read
+[Adapter setup](references/adapters.md) and the [input/output contract](references/adapter-contract.md).
