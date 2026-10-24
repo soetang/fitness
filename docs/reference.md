@@ -72,12 +72,16 @@ Commands have a 60-second timeout. With `send_input: false` (default), stdin is 
 With `send_input: true`, stdin receives JSON:
 
 ```json
-{"config": {}, "selections": [{"rules": ["broken-link"], "config": {}}]}
+{"config": {}, "selections": [{"id": "selection-0", "rules": ["broken-link"], "config": {}}]}
 ```
 
 Top-level config is invocation-wide; selections hold function settings. Omitted
 rules become `null`. Adapters interpret configuration and selectors; see the
 [adapter guide](adapters.md). Config is not sent when input is disabled.
+
+Each selection has an opaque, temporary `id`, unique within the invocation.
+It identifies one function's complete selection, not each individual rule string.
+Adapters echo these IDs for attribution; do not interpret or persist them.
 
 Successful integrations exit **0**, even when findings exist, and emit only a flat
 JSON array on stdout. Send diagnostics to stderr. An empty array means zero
@@ -90,6 +94,8 @@ partial results are discarded. Wrappers must normalize native tool exit codes.
     "tool": "links",
     "rule_id": "broken-link",
     "tool_message": "Link target was not found.",
+    "selection_ids": ["selection-0"],
+    "guidance_selection_id": "selection-0",
     "filename": "docs/guide.md",
     "location": {"row": 12, "column": 5}
   }
@@ -97,8 +103,23 @@ partial results are discarded. Wrappers must normalize native tool exit codes.
 ```
 
 Filename/location are optional; coordinates are one-based. The tool name must
-match the invoked tool. The core maps exact reported rule IDs to functions and
-passes when count <= limit.
+match the invoked tool. A function passes when its finding count <= its limit.
+
+`selection_ids` optionally identifies every function that counts this offender.
+An offender counts once per listed selection, even when several selectors within
+that selection match. IDs must be unique in the list and belong to selections
+sent to this tool. An empty list counts nowhere. Unknown or duplicate IDs are
+evaluation errors. When `selection_ids` is omitted or null, Fitness uses exact
+reported `rule_id` matching (or all findings when a function omits rules).
+This fallback also supports integrations with `send_input: false`.
+
+`guidance_selection_id` optionally chooses guidance from one of the finding's
+`selection_ids`. Fitness shows that guidance with the diagnostic, even if the
+chosen function passes its limit. Without this field, guidance comes from each
+counted function. If the chosen function has no guidance, none is shown.
+The adapter decides specificity and overlap; Fitness only resolves references
+and applies each function's independent limit. Report one finding per offender,
+with all matching IDs, rather than duplicating findings per selector.
 
 CLI exit codes: **0** valid/passing, **1** violations, **2** configuration/execution
 error. Check prints only failures or `success`. No matching or automated functions
@@ -110,7 +131,8 @@ also yields `success`; this does not imply manual expectations were evaluated.
 fitness functions offline, returning shared `FitnessFunctions` data including
 source locations and overlap warnings. The check contract exposes
 `check_fitness_functions(fitness_functions, execute_adapter=..., type_=...)`,
-returning `CheckResult` objects. Both APIs raise `FitnessError` for errors;
+returning `CheckResult` objects whose findings include resolved `guidance`.
+Both APIs raise `FitnessError` for errors;
 neither prints output nor exits the process.
 
 `fitness.features.context.contract.select_context(fitness_functions, name)` accepts

@@ -115,3 +115,39 @@ def test_nonautomated_functions_are_silent(write_definitions: Callable[[str], Pa
     result = CliRunner().invoke(create_app(forbidden_runner), ["check", "--rules", str(path)])
     assert result.exit_code == 0
     assert result.output == "success\n"
+
+
+def test_adapter_selected_guidance_is_displayed(write_definitions: Callable[[str], Path]):
+    path = write_definitions("""
+tools:
+  example: {command: [example], send_input: true}
+functions:
+  - {title: Broad, type: test, tool: example, rules: [family], guidance: Broad advice}
+  - title: Narrow
+    type: test
+    tool: example
+    rules: [specific]
+    limit: 1
+    guidance: Specific advice
+""")
+
+    def execute(command: list[str], stdin: str | None):
+        assert stdin is not None
+        ids = [s["id"] for s in json.loads(stdin)["selections"]]
+        return json.dumps(
+            [
+                {
+                    "tool": "example",
+                    "rule_id": "specific",
+                    "tool_message": "Offender",
+                    "selection_ids": ids,
+                    "guidance_selection_id": ids[1],
+                }
+            ]
+        )
+
+    result = CliRunner().invoke(create_app(execute), ["check", "--rules", str(path)])
+    assert result.exit_code == 1
+    assert "FAIL  Broad" in result.output
+    assert "Guidance:\nSpecific advice" in result.output
+    assert "Broad advice" not in result.output

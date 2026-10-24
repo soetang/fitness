@@ -8,15 +8,16 @@ Terminology agreed in the fitness-format design session:
   security, maintainability, or problem. Not a fixed enum or multiple labels.
 - **Tool**: a named command definition referenced by functions. Integrations
   interpret native configuration and translate results into common findings.
-- **Tool rule / rule ID**: an identifier understood by a tool, such as Ruff's
-  `TID251`. A fitness function can reference multiple IDs through `rules`.
+- **Tool rule / rule ID**: an identifier understood by a tool, such as
+  `broken-link`. A fitness function can reference multiple IDs through `rules`.
 - **Guidance**: optional plain-text advice that supplements tool messages,
   explaining the expectation and helping with prevention or correction.
 - **Context**: a registered, user-defined name grouping fitness functions for
   delivery to an agent. Inclusion is explicit and independent of type or checking.
-- **Finding**: an individual reported offender, with required `tool`, `rule_id`,
-  and `tool_message`, plus optional `filename` and `location`. Tools return a flat
-  JSON array; the core maps findings to functions by tool and rule ID.
+- **Selection**: one fitness function's requested tool rules and configuration
+  for an evaluation. Multiple matching rules within a selection count an offender once.
+- **Finding**: an individual reported offender attributed to the expectations it
+  violates. Its guidance may come from a more-specific matching expectation.
 - **Violation count**: the number of findings mapped to a function. A finding
   counts toward every matching function when references overlap.
 - **Violation limit**: a fixed nonnegative integer in the definition, defaulting
@@ -37,9 +38,8 @@ Terminology agreed in the fitness-format design session:
   Native thresholds determine what is a finding; `limit` determines how many
   findings are acceptable.
 
-Functions have no explicit IDs; identify them by their source definition file and
-line. Tool output contains no function references or titles. A failed test does
-not inherently equal one violation: integrations must report individual offenders.
+A failed test does not inherently equal one violation: integrations must report
+individual offenders.
 
 See [the technical reference](reference.md) for the YAML format, execution contract, and
 open prototype questions.

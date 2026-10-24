@@ -26,8 +26,8 @@ def test_shared_counts_limits_and_source(suite: FitnessFunctions, findings_json:
     assert requests[0][1] == {
         "config": {"preview": True},
         "selections": [
-            {"rules": ["API001"], "config": {}},
-            {"rules": ["API001"], "config": {}},
+            {"id": "selection-0", "rules": ["API001"], "config": {}},
+            {"id": "selection-1", "rules": ["API001"], "config": {}},
         ],
     }
     assert len(suite.warnings) == 1

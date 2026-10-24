@@ -1,6 +1,7 @@
 """Expose adapter execution and evaluation of fitness-function results."""
 
-from fitness.contracts import Finding, FitnessFunction, FitnessFunctions, Model
+from fitness.contracts import FitnessFunction, FitnessFunctions, Model
+from fitness.features.check.adapters import EvaluatedFinding as EvaluatedFinding
 from fitness.features.check.adapters import ExecuteAdapter as ExecuteAdapter
 from fitness.features.check.adapters import collect_findings
 from fitness.features.check.execution import execute_process
@@ -23,7 +24,7 @@ class CheckResult(Model):
     """Associate a fitness function with the findings counted against its limit."""
 
     fitness_function: FitnessFunction
-    findings: list[Finding]
+    findings: list[EvaluatedFinding]
 
     @property
     def status(self) -> str:

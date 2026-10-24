@@ -55,10 +55,10 @@ def _present_failed_fitness_function(result: CheckResult) -> None:
     function = result.fitness_function.function
     typer.echo(f"{result.status}  {function.title}\n{result.fitness_function.source}")
     typer.echo(f"{len(result.findings)} violations · limit: {function.limit}")
-    if function.guidance:
-        typer.echo(f"\nGuidance:\n{function.guidance}")
     for finding in result.findings:
         typer.echo(_format_finding(finding))
+        if finding.guidance:
+            typer.echo(f"\nGuidance:\n{finding.guidance}")
     typer.echo()
 
 

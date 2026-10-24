@@ -37,24 +37,6 @@ An empty array means no violations. Nonzero exits or malformed output are errors
 the core discards partial results. A failed test does not automatically equal one
 violation: report each actual offender.
 
-## Ruff example
-
-[`fitness/tool/ruff/adapter.py`](../fitness/tool/ruff/adapter.py) accepts native rule IDs and
-families such as `F`, `UP`, and `SIM`. With request selection IDs, it emits the
-native code as `rule_id` and attributes each offender to every matching selection,
-once per selection. Each function applies its own limit: `F: limit 0` still fails
-on an unused import even alongside `F401: limit 1`.
-
-Guidance comes from the most-specific matching selection: `F401` before `F4`
-before `F`, then `ALL`, then omitted rules. Ties use request order. Guidance
-selection does not change counting, even when that selection passes its limit.
-For older callers without selection IDs, the adapter retains single-selector
-attribution using the most-specific match across the invocation.
-
-Tool config becomes top-level Ruff settings; function config becomes settings
-under `lint`. The adapter encodes these as TOML overrides. Compatible settings
-are combined into one invocation; conflicting settings produce an error.
-
 ## Testing adapters
 
 Cover clean output, individual findings, rule selection, configuration, and
