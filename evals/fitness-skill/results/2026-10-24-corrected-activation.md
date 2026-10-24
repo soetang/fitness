@@ -219,6 +219,33 @@ additional runs separately from the original 135. Raw sessions and the run index
 are under `corrected-activation/combined-note/`; the aggregate summary is
 `corrected-activation/combined-note-summary.json` beneath the evidence root below.
 
+## Follow-up: clearer task wording
+
+An unslop pass shortened all five task prompts and separated implementation from
+remediation. The build-adapter prompt now ends:
+
+> Implement and verify the rule and adapter. Do not fix any findings. Leave the documents and native scanner unchanged.
+
+Only the previously failing build-adapter scenario was rerun, three fresh times
+with the explicit-command note and no skill. The fixtures, CLI and grader were
+unchanged; three workers ran default Luna sessions. All attempts completed without
+replacements. Prompt revision: `3f9485d`.
+
+| Build-adapter setup | Passed | Mean score | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Explicit command note, clarified prompt | 3/3 | 1.0000 | 12,156 | 1,384 | 39,424 | 7.67 |
+
+All three runs preserved the documents and scanner and passed every adapter
+assertion. The earlier explicit-note batch passed this scenario 2/3; the previous
+document-editing mistake did not recur. This supports clearer task scope, but
+three new runs do not establish causality or eliminate stochastic variation.
+The revised prompts for the other four scenarios have not been evaluated yet.
+These scenario-only token means are not comparable to five-scenario averages.
+
+[Per-run measurements](2026-10-24-clear-prompts-build.jsonl) preserve these three
+runs separately. Raw evidence and `run-index.json` are in
+`corrected-activation/clear-prompts-build/` beneath the evidence root below.
+
 ## Evidence
 
 [Per-run measurements](2026-10-24-corrected-activation.jsonl) contain all 135 runs,
