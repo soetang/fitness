@@ -101,6 +101,10 @@ model; token counts alone do not establish relative monetary cost across models.
 `summarize.py RUN_INDEX OUTPUT.json` calculates pass counts and per-case token/time
 means and ranges. See [the 2026-10-24 results](results/2026-10-24.md) for the first
 repeated comparison and a separate Sol spot-check.
+The [documentation-channel comparison](results/2026-10-24-channels.md) covers
+150 fresh runs with CLI docs unavailable to file-based skills and actionable
+empty-context errors for all variants. Its elapsed times are observational;
+concurrency and possible provider limits prevent a reliable speed ranking.
 
 Keep generated workspaces and transcripts under `/tmp/opencode/`. Only fixtures,
 prompts, graders, and summarized results belong in the repository. Preparation
