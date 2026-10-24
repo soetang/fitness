@@ -36,8 +36,9 @@ def test_invalid_fitness_functions(
     [
         ("? [invalid, key]\n: value", "YAML mapping keys must be scalar"),
         (
-            "description: Test tool settings.\n"
-            "tools: {example: {command: [example], config: {date: 2026-10-18}}}",
+            "description: Test function settings.\n"
+            "tools: {example: {command: [example]}}\n"
+            "functions: [{title: Test, type: custom, tool: example, config: {date: 2026-10-18}}]",
             "invalid-json-value",
         ),
         ("functions: [", "expected the node content"),
