@@ -246,6 +246,59 @@ These scenario-only token means are not comparable to five-scenario averages.
 runs separately. Raw evidence and `run-index.json` are in
 `corrected-activation/clear-prompts-build/` beneath the evidence root below.
 
+## Follow-up: clarified prompts across previously failing setups
+
+The five setups below reran every scenario three times with the clarified prompts
+from `3f9485d`. These are 75 fresh default Luna runs, with four workers. The three
+skill/control variants ran in a shuffled 45-run batch, followed by separate
+15-run docs-note and explicit-note batches. Fixtures, candidate content, CLI and
+grader were unchanged. All attempts completed without replacements. The earlier
+three-run adapter spot-check was not reused.
+
+| Setup | Earlier passed | New passed | Mean score | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| No skill | 13/15 | 15/15 | 1.0000 | 9,757 | 876 | 40,815 | 8.27 |
+| Lean adapter-first | 14/15 | 13/15 | 0.9515 | 9,625 | 820 | 47,718 | 8.73 |
+| Adapter-only file | 14/15 | 14/15 | 0.9758 | 11,670 | 849 | 51,900 | 8.47 |
+| No skill + docs note | 14/15 | 15/15 | 1.0000 | 10,883 | 888 | 39,945 | 8.33 |
+| No skill + explicit command note | 14/15 | 14/15 | 0.9758 | 10,683 | 1,036 | 42,854 | 8.20 |
+
+All context and document-preservation assertions passed. The earlier overbroad
+membership edits and document changes did not recur. This supports clearer scope
+wording, but the new batches do not isolate wording effects from stochastic
+variation. No skill and the docs-note setup now passed every task.
+
+All four failures were JSONL adapter runs, each scoring 7/11 = 0.6364:
+
+| Setup | Repetition | Emitted rule ID instead of native `DEPRECATED` |
+| --- | ---: | --- |
+| Lean adapter-first | 1 | `deprecated-marker` |
+| Lean adapter-first | 3 | `deprecated-call` |
+| Adapter-only file | 2 | `deprecated-call` |
+| Explicit command note | 3 | `deprecated-call` |
+
+In each case, the diagnostic probe and scope probe reject the same native-ID
+rename. The scope evidence includes the requested outside file, so it does not
+establish broken scoping. Clean-output and native-error probes then fail on
+missing `scope_key` without exercising those behaviors. These are four recorded
+assertion failures per run, not four independent defects. Other assertions pass.
+
+Every setup scored 1.0000 in authoring, build-adapter, context and threshold-budget
+scenarios. JSONL mean scores were 1.0000 for no skill and docs note, 0.7576 for lean
+adapter-first, and 0.8788 for adapter-only file and explicit note. The persistent
+native-ID issue is distinct from the preservation mistakes addressed by the
+prompt clarification. The candidates were not modified in response.
+
+Only previously failing setups were rerun, as requested. Do not splice these
+results into the original table as though all nine setups used the same prompts,
+or pool them with earlier results. Timing remains unranked.
+
+[Per-run measurements](2026-10-24-clear-prompts-rerun.jsonl) include all 75 runs
+and failed assertion evidence. Raw data is under
+`corrected-activation/clear-prompts-rerun/` beneath the evidence root below.
+Its `manifest.json` records the repository commit and prompt hash; combined
+`run-index.json` and `summary.json` retain separate instruction-variant labels.
+
 ## Evidence
 
 [Per-run measurements](2026-10-24-corrected-activation.jsonl) contain all 135 runs,
