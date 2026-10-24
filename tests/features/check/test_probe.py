@@ -46,3 +46,16 @@ print(execute_adapter_process(
 def test_missing_executable(tmp_path: Path):
     with pytest.raises(FitnessError, match="No such file"):
         execute_adapter_process([str(tmp_path / "nonexistent-command")], None)
+
+
+def test_probe_preserves_utf8_input_and_output():
+    text = "caf\u00e9 / \u65e5\u672c\u8a9e"
+    output = execute_adapter_process(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())",
+        ],
+        text,
+    )
+    assert output == text

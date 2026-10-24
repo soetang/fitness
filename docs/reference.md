@@ -70,6 +70,8 @@ The agent's tools determine whether instructions can expand shell commands.
 Each selected tool runs once, without a shell, in the caller's working directory.
 Commands have a 60-second timeout. Fitness closes stdin when `send_input` is false,
 the default.
+Adapter stdin, stdout, and stderr use UTF-8. Invalid UTF-8 output is an evaluation
+error, even on stderr when the command succeeds.
 With `send_input: true`, stdin receives JSON:
 
 ```json

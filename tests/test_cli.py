@@ -1,4 +1,5 @@
 import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -49,6 +50,24 @@ def test_execution_error_exit(definitions_path: Path):
     )
     assert result.exit_code == 2
     assert "ERROR" in result.output
+    assert "PASS" not in result.output
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_invalid_utf8_is_an_evaluation_error(write_definitions: Callable[[str], Path], stream: str):
+    script = f"import sys; print('[]'); sys.{stream}.buffer.write(b'\\xff')"
+    command = json.dumps([sys.executable, "-c", script])
+    path = write_definitions(f"""
+tools:
+  example: {{command: {command}}}
+functions:
+  - {{title: No violations, type: test, tool: example}}
+""")
+    result = CliRunner().invoke(create_app(), ["check", "--rules", str(path)])
+    assert result.exit_code == 2
+    assert "tool 'example': adapter output could not be decoded as UTF-8" in result.output
+    assert "Traceback" not in result.output
+    assert "success" not in result.output
     assert "PASS" not in result.output
 
 
