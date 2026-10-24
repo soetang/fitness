@@ -8,6 +8,9 @@ default:
 setup:
     uv sync --locked
 
+context name:
+    @uv run fitness context "{{name}}"
+
 test:
     @{{quiet}} uv run pytest
 

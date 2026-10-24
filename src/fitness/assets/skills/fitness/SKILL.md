@@ -9,8 +9,7 @@ A fitness function defines an expectation. A probe gathers findings; evaluation
 compares each function's finding count with its limit.
 
 1. Work from the target repository's root. Read its instructions and existing
-   fitness definitions. Use its established Fitness command, such as
-   `uv run fitness`, rather than assuming `fitness` is on PATH.
+   fitness definitions.
 2. Establish the expectation, what counts as one offender, and the intended limit.
    Look for an existing function or tool before adding one.
 3. Read [Writing fitness functions](references/functions.md) before editing a

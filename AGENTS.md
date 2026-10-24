@@ -1,6 +1,6 @@
 # Fitness
 
-At session startup, run `uv run fitness context startup` from the repository root.
+At session startup, run `just context startup` from the repository root.
 
 - Only edit this file when the user explicitly requests it. Keep it concise.
 - Keep the prototype small. Use uv, dependency injection, and no mocks.

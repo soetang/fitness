@@ -31,9 +31,7 @@ dev = [
 
 [tool.ruff]
 line-length = 100
-
-[tool.ruff.format]
-exclude = [".fitness-runner"]
+extend-exclude = [".fitness-runner"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "fitness/tool"]
