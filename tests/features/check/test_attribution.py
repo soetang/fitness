@@ -10,7 +10,7 @@ from fitness.features.check.contract import check_fitness_functions
 
 
 def test_explicit_attribution_is_authoritative(suite: FitnessFunctions):
-    """Count by selection ID and use guidance from a matching function that passes."""
+    """Count each result only for its ID and use that function's guidance."""
     suite.fitness_functions[0].function.guidance = "Broad guidance"
     suite.fitness_functions[1].function.guidance = "Specific guidance"
 
@@ -23,45 +23,55 @@ def test_explicit_attribution_is_authoritative(suite: FitnessFunctions):
                     "tool": "example",
                     "rule_id": "native-code",
                     "tool_message": "Offender",
-                    "selection_ids": ids,
-                    "guidance_selection_id": ids[1],
-                },
-                {
-                    "tool": "example",
-                    "rule_id": "API001",
-                    "tool_message": "Not selected",
-                    "selection_ids": [],
-                },
+                    "id": id_,
+                }
+                for id_ in ids
             ]
         )
 
     results = check_fitness_functions(suite, execute)
     assert [r.status for r in results] == ["FAIL", "PASS", "NOT AUTOMATED"]
     assert [len(r.findings) for r in results] == [1, 1, 0]
-    assert results[0].findings[0].guidance == "Specific guidance"
+    assert results[0].findings[0].guidance == "Broad guidance"
     assert results[1].findings[0].guidance == "Specific guidance"
 
 
-@pytest.mark.parametrize(
-    "attribution",
-    [
-        {"selection_ids": ["unknown"]},
-        {"selection_ids": ["selection-0", "selection-0"]},
-        {"selection_ids": ["selection-0"], "guidance_selection_id": "selection-1"},
-        {"guidance_selection_id": "selection-0"},
-        {"selection_ids": [0]},
-    ],
-)
-def test_invalid_attribution_is_an_evaluation_error(
-    suite: FitnessFunctions, attribution: dict[str, object]
-):
+def test_repeated_ids_count_distinct_offenders_only_for_that_function(suite: FitnessFunctions):
+    output = json.dumps(
+        [
+            {"id": "selection-0", "tool": "example", "rule_id": "API001", "tool_message": message}
+            for message in ["First offender", "Second offender"]
+        ]
+    )
+    results = check_fitness_functions(suite, lambda command, stdin: output)
+    assert [len(result.findings) for result in results] == [2, 0, 0]
+
+
+def test_function_settings_are_sent_with_each_selection(suite: FitnessFunctions):
+    suite.fitness_functions[0].function.config = {"threshold": 7}
+
+    def execute(command: list[str], stdin: str | None):
+        assert stdin is not None
+        request = json.loads(stdin)
+        assert request == {
+            "selections": [
+                {"id": "selection-0", "rules": ["API001"], "config": {"threshold": 7}},
+                {"id": "selection-1", "rules": ["API001"], "config": {}},
+            ]
+        }
+        return "[]"
+
+    assert all(result.status != "FAIL" for result in check_fitness_functions(suite, execute))
+
+
+def test_unknown_id_is_an_evaluation_error(suite: FitnessFunctions):
     output = json.dumps(
         [
             {
                 "tool": "example",
                 "rule_id": "API001",
                 "tool_message": "Offender",
-                **attribution,
+                "id": "unknown",
             }
         ]
     )
@@ -83,22 +93,19 @@ def test_ids_cannot_reference_another_tools_selection(suite: FitnessFunctions):
                     "tool": "example",
                     "rule_id": "API001",
                     "tool_message": "Offender",
-                    "selection_ids": ["selection-1"],
+                    "id": "selection-1",
                 }
             ]
         )
 
-    with pytest.raises(FitnessError, match="unknown selection ID"):
+    with pytest.raises(FitnessError, match="unknown request ID"):
         check_fitness_functions(suite, execute)
 
 
 def test_ids_require_sent_input(suite: FitnessFunctions):
     suite.tools["example"].send_input = False
-    output = (
-        '[{"tool":"example","rule_id":"API001","tool_message":"Offender",'
-        '"selection_ids":["selection-0"]}]'
-    )
-    with pytest.raises(FitnessError, match="unknown selection ID"):
+    output = '[{"tool":"example","rule_id":"API001","tool_message":"Offender","id":"selection-0"}]'
+    with pytest.raises(FitnessError, match="unknown request ID"):
         check_fitness_functions(suite, lambda command, stdin: output)
 
 
@@ -112,8 +119,9 @@ def test_omitted_guidance_uses_the_counted_functions_guidance(
                 "tool": "example",
                 "rule_id": "API001",
                 "tool_message": "Offender",
-                **({"selection_ids": ["selection-0", "selection-1"]} if explicit else {}),
+                **({"id": id_} if explicit else {}),
             }
+            for id_ in (["selection-0", "selection-1"] if explicit else [None])
         ]
     )
     results = check_fitness_functions(suite, lambda command, stdin: output)
@@ -158,5 +166,4 @@ functions:
     )
     assert all(len(r.findings) == 1 for r in results)
     assert all(r.findings[0].rule_id == "F401" for r in results)
-    guidance = "Fix correctness violations." if type_ == "broad" else "Remove unused imports."
-    assert all(r.findings[0].guidance == guidance for r in results)
+    assert all(r.findings[0].guidance == r.fitness_function.function.guidance for r in results)

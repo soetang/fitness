@@ -22,7 +22,6 @@ def test_shared_counts_limits_and_source(suite: FitnessFunctions, findings_json:
     assert results[0].fitness_function.source.endswith("apis.yaml:2")
     assert len(requests) == 1
     assert requests[0][1] == {
-        "config": {"preview": True},
         "selections": [
             {"id": "selection-0", "rules": ["API001"], "config": {}},
             {"id": "selection-1", "rules": ["API001"], "config": {}},

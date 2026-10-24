@@ -24,10 +24,9 @@ class Model(BaseModel):
 
 
 class Tool(Model):
-    """Configure an adapter command, shared settings, and request transport."""
+    """Configure an adapter command and request transport."""
 
     command: list[Text] = Field(min_length=1)
-    config: dict[str, JsonValue] = Field(default_factory=dict)
     send_input: bool = False
 
 

@@ -1,4 +1,4 @@
-"""Run adapter processes with a timeout and capture their output."""
+"""Run adapter processes and capture their output."""
 
 import subprocess
 
@@ -6,7 +6,7 @@ from fitness.contracts import FitnessError
 
 
 def probe(command: list[str], stdin: str | None) -> str:
-    """Run an adapter with a sixty-second timeout and return standard output.
+    """Run an adapter to completion and return standard output.
 
     Args:
         command: Executable and arguments passed directly to the subprocess.
@@ -23,7 +23,6 @@ def probe(command: list[str], stdin: str | None) -> str:
             text=True,
             encoding="utf-8",
             capture_output=True,
-            timeout=60,
             check=False,
         )
     except UnicodeDecodeError as error:

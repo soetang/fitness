@@ -32,6 +32,8 @@ Functions require `title` and `type`. Omit `tool` for manual expectations. Omit
 `rules` to count all findings from a tool. `limit` defaults to zero. Optional
 guidance supplements tool messages. See the [glossary](glossary.md) for terminology.
 Lint validates definitions offline, including references and unknown fields.
+Each entry under `tools` accepts only `command` and `send_input`. Adapter settings
+belong in a function's optional `config`.
 
 ## Agent context
 
@@ -78,23 +80,35 @@ command again replaces bundled files, including local edits to those files.
 It preserves other files. Installation errors exit
 with code 2.
 
-## Provisional integration contract
+## Integration contract
 
 Each selected tool runs once, without a shell, in the caller's working directory.
-Commands have a 60-second timeout. Fitness closes stdin when `send_input` is false,
-the default.
+Fitness imposes no timeout: a probe waits for the adapter to complete. Fitness
+closes stdin when `send_input` is false, the default.
 Adapter stdin, stdout, and stderr use UTF-8. Invalid UTF-8 output is an evaluation
 error, even on stderr when the command succeeds.
 With `send_input: true`, stdin receives JSON:
 
 ```json
-{"config": {}, "selections": [{"id": "selection-0", "rules": ["broken-link"], "config": {}}]}
+{
+  "selections": [
+    {"id": "selection-0", "rules": ["broken-link"], "config": {"include": ["docs/**"]}},
+    {"id": "selection-1", "rules": null, "config": {}}
+  ]
+}
 ```
 
-Top-level config applies to the whole invocation. Selections hold each function's
-settings. Omitted rules become `null`. Adapters interpret configuration and
-selectors. See the [adapter guide](adapters.md). Fitness sends no configuration
-when input is disabled.
+The request contains only `selections`. Every selection includes `config` with
+that function's adapter-specific settings, or `{}` when none are supplied.
+Omitted rules become `null`. Adapters interpret configuration and selectors.
+See the [adapter guide](adapters.md). Fitness sends no configuration when input
+is disabled.
+
+In this example, the first function supplies `config: {include: ["docs/**"]}` in
+its YAML definition. Fitness passes that object through unchanged. `include` is
+an illustrative adapter setting, not a built-in Fitness field. The second
+function supplies no settings. Configuration applies to the whole selection;
+use separate functions when rule selectors need different settings.
 
 Each selection has a temporary `id`, unique within the invocation. It identifies
 one function's complete selection. Adapters return these IDs to assign findings
@@ -102,7 +116,7 @@ to functions. Do not interpret or persist the IDs.
 
 Successful integrations exit with code 0, even when findings exist, and emit only a flat
 JSON array on stdout. Send diagnostics to stderr. An empty array means zero
-violations. Fitness treats nonzero exits, timeouts, and malformed output as
+violations. Fitness treats nonzero exits and malformed output as
 evaluation errors and discards partial results. Wrappers must translate native
 tool exit codes to this convention.
 
@@ -112,8 +126,7 @@ tool exit codes to this convention.
     "tool": "links",
     "rule_id": "broken-link",
     "tool_message": "Link target was not found.",
-    "selection_ids": ["selection-0"],
-    "guidance_selection_id": "selection-0",
+    "id": "selection-0",
     "filename": "docs/guide.md",
     "location": {"row": 12, "column": 5}
   }
@@ -124,21 +137,20 @@ Filename and location are optional. Row and column numbers start at one. The too
 name must match the invoked tool. A function passes when its finding count is at
 or below its limit.
 
-Use `selection_ids` to list every function that counts this offender.
-An offender counts once per listed selection, even when several selectors within
-that selection match. IDs must be unique in the list and belong to selections
-sent to this tool. An empty list counts nowhere. Unknown or duplicate IDs are
-evaluation errors. When `selection_ids` is omitted or null, Fitness uses exact
-reported `rule_id` matching. A function that omits rules counts all findings in this fallback mode.
-This fallback also supports integrations with `send_input: false`.
+Use the optional single `id` to echo the request selection ID for one function.
+It must belong to a selection sent to this tool; an unknown ID is an evaluation
+error. When an offender matches several functions, emit a separate result for
+each matching function, each with its own ID. Count the offender only once within
+each function, even when several of its selectors match.
 
-Use `guidance_selection_id` to choose guidance from one of the finding's
-`selection_ids`. Fitness shows that guidance with the diagnostic, even if the
-chosen function passes its limit. Without this field, guidance comes from each
-counted function. If the chosen function has no guidance, none is shown.
-The adapter decides specificity and overlap. Fitness resolves references
-and applies each function's independent limit. Report one finding per offender,
-with all matching IDs, rather than duplicating findings per selector.
+For legacy responses with `id` omitted or null, Fitness uses exact reported
+`rule_id` matching. A function that omits rules counts all findings in this
+fallback mode. This compatibility fallback also supports integrations with
+`send_input: false`.
+
+Each function uses only its own guidance and independently applies its limit.
+If it has no guidance, none is shown. The adapter determines selector matches;
+Fitness resolves references and evaluates each function.
 
 The CLI exits with code 0 when validation or checks pass, 1 for violations, and 2
 for configuration or execution errors. Check prints only failures or `success`.

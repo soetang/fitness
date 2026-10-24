@@ -19,15 +19,16 @@ Fitness uses these terms:
 - **Tool rule / rule ID**: an identifier understood by a tool, such as
   `broken-link`. A fitness function can reference multiple IDs through `rules`.
 - **Guidance**: optional plain-text advice that supplements tool messages,
-  to explain the expectation or how to fix a violation.
+  to explain the expectation or how to fix a violation. Each function supplies
+  only its own guidance for its findings.
 - **Context**: a registered, user-defined name grouping fitness functions for
   delivery to an agent. Inclusion is explicit and independent of type or checking.
 - **Selection**: one fitness function's requested tool rules and configuration
   for an evaluation. Multiple matching rules within a selection count an offender once.
-- **Finding**: an individual reported offender attributed to the expectations it
-  violates. Its guidance may come from a more-specific matching expectation.
-- **Violation count**: the number of findings mapped to a function. A finding
-  counts toward every matching function when references overlap.
+- **Finding**: an individual reported offender attributed to one fitness function.
+  An offender matching several functions has a separate finding for each.
+- **Violation count**: the number of findings attributed to a function. An offender
+  counts once within each matching function, even when several selectors match.
 - **Violation limit**: a fixed nonnegative integer in the definition, defaulting
   to zero. One shared limit covers all referenced rule IDs. A function passes
   when its count is at or below its limit. Users set and change limits themselves.
@@ -35,14 +36,14 @@ Fitness uses these terms:
 - **Not automated**: a valid function that omits `tool`. It is not evaluated or
   reported as passed.
 - **Error**: invalid configuration or inability to evaluate, distinct from
-  violations. The current completion/error protocol is provisional.
+  violations.
 - **Lint**: offline validation of definition shape and references. Never invokes
   tools to validate native rule IDs or settings. Overlapping references are
   allowed and produce a warning.
 - **Check**: run adapters for selected automated functions, assign findings to
   functions, and compare counts with limits. Functions without tools remain unevaluated.
-- **Config**: tool-specific settings interpreted by the integration. Tool config
-  applies to the whole invocation. Function config supplies settings for one function.
+- **Config**: adapter-specific settings supplied by one fitness function and
+  interpreted by the integration. Settings apply to the function's whole selection.
   Native thresholds determine what is a finding; `limit` determines how many
   findings are acceptable.
 

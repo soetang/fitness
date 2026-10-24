@@ -136,7 +136,7 @@ def test_nonautomated_functions_are_silent(write_definitions: Callable[[str], Pa
     assert result.output == "success\n"
 
 
-def test_adapter_selected_guidance_is_displayed(write_definitions: Callable[[str], Path]):
+def test_referenced_functions_guidance_is_displayed(write_definitions: Callable[[str], Path]):
     path = write_definitions("""
 tools:
   example: {command: [example], send_input: true}
@@ -159,14 +159,14 @@ functions:
                     "tool": "example",
                     "rule_id": "specific",
                     "tool_message": "Offender",
-                    "selection_ids": ids,
-                    "guidance_selection_id": ids[1],
+                    "id": id_,
                 }
+                for id_ in ids
             ]
         )
 
     result = CliRunner().invoke(create_app(execute), ["check", "--rules", str(path)])
     assert result.exit_code == 1
     assert "FAIL  Broad" in result.output
-    assert "Guidance:\nSpecific advice" in result.output
-    assert "Broad advice" not in result.output
+    assert "Guidance:\nBroad advice" in result.output
+    assert "Specific advice" not in result.output

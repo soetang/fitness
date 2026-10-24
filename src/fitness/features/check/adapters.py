@@ -11,10 +11,9 @@ ExecuteAdapter = Callable[[list[str], str | None], str]
 
 
 class AdapterFinding(Finding):
-    """Read optional selection IDs assigned by the adapter."""
+    """Read the request ID echoed by the adapter for one function."""
 
-    selection_ids: list[Text] | None = None
-    guidance_selection_id: Text | None = None
+    id: Text | None = None
 
 
 class EvaluatedFinding(Finding):
@@ -34,7 +33,6 @@ def _encode_request(tool: Tool, functions: dict[str, Function]) -> str | None:
         return None
     return json.dumps(
         {
-            "config": tool.config,
             "selections": [
                 {"id": id_, "rules": f.rules, "config": f.config} for id_, f in functions.items()
             ],
@@ -69,17 +67,9 @@ def _run_selected_tool(
 
 
 def _validate_attribution(finding: AdapterFinding, functions: dict[str, Function]) -> None:
-    """Reject duplicate, unknown, or invalid guidance selection IDs."""
-    ids = finding.selection_ids
-    if ids is not None:
-        if len(ids) != len(set(ids)):
-            raise FitnessError("duplicate selection IDs in a finding")
-        if set(ids) - functions.keys():
-            raise FitnessError("finding references an unknown selection ID")
-    if finding.guidance_selection_id is not None and finding.guidance_selection_id not in (
-        ids or []
-    ):
-        raise FitnessError("guidance selection ID must be one of the finding's selection IDs")
+    """Reject references that were not sent to this tool."""
+    if finding.id is not None and finding.id not in functions:
+        raise FitnessError("finding references an unknown request ID")
 
 
 def _attribute_findings(
@@ -90,20 +80,15 @@ def _attribute_findings(
     for finding in findings:
         for id_, function in functions.items():
             matches = (
-                id_ in finding.selection_ids
-                if finding.selection_ids is not None
+                id_ == finding.id
+                if finding.id is not None
                 else function.rules is None or finding.rule_id in function.rules
             )
             if matches:
-                guide = (
-                    functions[finding.guidance_selection_id]
-                    if finding.guidance_selection_id
-                    else function
-                )
                 attributed[id_].append(
                     EvaluatedFinding(
-                        **finding.model_dump(exclude={"selection_ids", "guidance_selection_id"}),
-                        guidance=guide.guidance,
+                        **finding.model_dump(exclude={"id"}),
+                        guidance=function.guidance,
                     )
                 )
     return attributed
