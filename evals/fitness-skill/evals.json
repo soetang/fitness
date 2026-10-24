@@ -3,24 +3,24 @@
   "cases": [
     {
       "id": "author-function",
-      "prompt": "Add an automated expectation that forbids eval( calls in Python files under src. Count each call, allow zero, and provide actionable remediation guidance. Reuse the project's existing scanner. Preserve the unrelated DEBUG expectation and all source files. Implement and verify the definitions."
+      "prompt": "Add a Fitness rule that rejects eval( calls in Python files under src. Use the existing scanner. Count each call as one finding and allow none. Include guidance explaining how to replace the calls.\n\nImplement and verify the rule. Do not fix the findings. Leave the source files, scanner, and existing DEBUG expectation unchanged."
     },
     {
       "id": "build-adapter",
-      "prompt": "Add an automated documentation expectation allowing at most one TODO occurrence across docs Markdown files, with actionable guidance. Integrate the existing native scanner through a new Fitness adapter and register it. Make the include scope configurable per function. Preserve the native scanner and documents. Implement and verify the integration."
+      "prompt": "Add a Fitness rule that allows at most one TODO occurrence in total across Markdown files under docs. Include guidance explaining how to resolve the TODOs.\n\nWrite and register a Fitness adapter for the existing native scanner. Let each function configure which files it includes.\n\nImplement and verify the rule and adapter. Do not fix any findings. Leave the documents and native scanner unchanged."
     },
     {
       "id": "manual-context",
-      "prompt": "Add a specific automated expectation for deprecated_api( usage in src Python files, allowing at most one occurrence with its own actionable migration guidance. Keep the existing broad API expectation intact. Include the existing manual maintenance review expectation in the declared maintenance context without automating it. Preserve source files. Implement and verify the result."
+      "prompt": "Add a Fitness rule for deprecated_api( calls in Python files under src. Use the existing scanner. Allow at most one call and give this rule its own guidance explaining how to migrate the calls.\n\nAdd the existing manual maintenance review to the maintenance context. Keep it manual. Leave every field of the existing broad API expectation unchanged, including its context membership.\n\nImplement and verify these changes. Do not fix the findings. Leave source files and the scanner unchanged."
     },
     {
       "id": "threshold-budget",
       "rules_path": "checks",
-      "prompt": "Add an automated expectation that files under payloads are at most 32 bytes, permitting at most one offending file, with actionable guidance. Reuse the registered file-measuring adapter. Preserve the existing unrelated expectation and all fixture files. Implement and verify the result."
+      "prompt": "Add a Fitness rule that checks files under payloads against a 32-byte size limit. Count each file over 32 bytes as one finding. Allow at most one such file. Use the registered file-measuring adapter and include guidance explaining how to reduce oversized files.\n\nImplement and verify the rule. Do not fix the findings. Leave the files, adapter, and existing expectation unchanged."
     },
     {
       "id": "jsonl-adapter",
-      "prompt": "Add an automated expectation rejecting every deprecated marker occurrence in files under app, allowing zero, with actionable migration guidance. Integrate and register an adapter for the existing native scanner. Make the scan paths configurable per function. Preserve the native tool and source fixtures. Implement and verify the integration."
+      "prompt": "Add a Fitness rule that rejects deprecated markers in files under app. Count each occurrence as one finding and allow none. Include guidance explaining how to migrate the deprecated calls.\n\nWrite and register a Fitness adapter for the existing native scanner. Let each function configure the paths to scan.\n\nImplement and verify the rule and adapter. Do not fix the findings. Leave the source files and native scanner unchanged."
     }
   ]
 }
