@@ -187,6 +187,53 @@ in `/tmp/opencode/fitness-skill-formats/help-routing-runs/`; the run index is
 `help-routing-runs/run-index.json` and the summary is `help-routing-summary.json`.
 The original 105-run measurements below remain separate.
 
+## Follow-up: bottom-of-help routing plus an AGENTS.md sentence
+
+A further 15 fresh no-skill runs used routing below the command list and appended
+this sentence to every fixture's `AGENTS.md`:
+
+> Use the project's Fitness CLI to configure and verify expectations; consult `docs functions` for definitions and context.
+
+The fixture README still supplied the executable command; the instruction did not
+specify `uv run fitness` or request help. This distinction matters: it directly
+promotes a docs topic rather than testing discovery exclusively through help.
+The evaluation prompt explicitly required reading README.md. Command discovery
+therefore relied on an extra instruction, not the usual automatic loading of
+AGENTS.md. This batch does not establish that the indirect sentence is sufficient
+in a project whose exact Fitness command appears only in README.md. A deployment
+instruction should name the actual command in AGENTS.md itself.
+Preparation metadata records the instruction file, and all prepared AGENTS files
+were verified to contain the sentence. CLI/help and batch support are commit
+`5caa96a`. Five scenarios ran three times each with four workers and the same Luna
+settings. All runs completed; none were replaced.
+
+| Setup | Passed | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier CLI-conditional skill | 15/15 | 8,753 | 763 | 40,474 | 8.40 |
+| Top-of-help routing, no extra sentence | 13/15 | 8,666 | 782 | 38,494 | 8.33 |
+| Bottom-of-help routing plus sentence | 15/15 | 9,293 | 814 | 36,036 | 7.67 |
+
+The latest setup passed all tasks, including all three context cases. Mean input
+and output exceed CLI-conditional, while cache reads and steps are lower. These
+separate batches do not isolate help placement from the added instruction or
+stochastic variation, and they do not establish a monetary-cost ranking.
+
+Five runs received the main help routing, including one bare invocation. All six
+adapter runs fetched both docs topics, recreating redundant retrieval. Overall,
+there were 23 recognized docs shell calls, a mean of 1.53, including failed path
+attempts and a repeated adapter-docs call. Two runs initially guessed incorrect
+executable paths, then used the supplied absolute path. This supports testing an
+explicit project command instead of the indirect phrase in a future experiment;
+that more explicit instruction has not been evaluated here.
+
+All authoring and threshold-budget runs fetched function docs, as did two context
+runs. The remaining context run passed without fetching either docs topic.
+
+[Per-run measurements](2026-10-24-help-note.jsonl) contain this follow-up under
+`without-skill-help-note`. Raw evidence is under
+`/tmp/opencode/fitness-skill-formats/help-note-runs/`, with `run-index.json` there
+and `help-note-summary.json` in its parent. Earlier measurements remain unchanged.
+
 ## Evidence
 
 [Per-run measurements](2026-10-24-activation.jsonl) include model, session ID,
