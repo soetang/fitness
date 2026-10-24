@@ -44,7 +44,16 @@ def distribution(values):
 
 
 def group_summary(key, samples):
-    metrics = ["input", "output", "reasoning", "cache_read", "cache_write", "seconds", "steps"]
+    metrics = [
+        "score",
+        "input",
+        "output",
+        "reasoning",
+        "cache_read",
+        "cache_write",
+        "seconds",
+        "steps",
+    ]
     metrics.extend(
         name
         for name in [

@@ -1,5 +1,8 @@
 # Natural skill discovery evaluation, 2026-10-24
 
+See the [corrected fixture rerun](2026-10-24-corrected-activation.md) for the new
+protocol, scores and results. The historical measurements below remain unchanged.
+
 > **Protocol correction:** “Natural” here meant only that skill loading was not
 > forced. Every experiment below still instructed agents to read README.md first;
 > scenario prompts also directed README access, and READMEs supplied CLI commands.

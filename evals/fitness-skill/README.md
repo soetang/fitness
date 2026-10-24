@@ -133,6 +133,10 @@ concurrency and possible provider limits prevent a reliable speed ranking.
 The [natural-discovery comparison](results/2026-10-24-activation.md) tests lean
 adapter-first, adapter-only, and separate adapter/function skills without forced
 skill reads, including observed activation and 105 per-run measurements.
+Those earlier reports retain their README-directed protocol warnings. The
+[corrected fixture comparison](results/2026-10-24-corrected-activation.md) records
+135 fresh runs without forced README reading or answer-sheet fixture guidance,
+including strict pass counts, mean assertion scores and failure evidence.
 
 Keep generated workspaces and transcripts under `/tmp/opencode/`. Only fixtures,
 prompts, graders, and summarized results belong in the repository. Preparation
