@@ -234,6 +234,50 @@ runs. The remaining context run passed without fetching either docs topic.
 `/tmp/opencode/fitness-skill-formats/help-note-runs/`, with `run-index.json` there
 and `help-note-summary.json` in its parent. Earlier measurements remain unchanged.
 
+## Follow-up: explicit command in AGENTS.md, bare invocation
+
+Another 15 fresh no-skill runs replaced the indirect instruction with:
+
+> Use `@FITNESS_COMMAND@` to configure and verify expectations. Run it without arguments for commands and authoring guides.
+
+Preparation resolves the placeholder to the supplied absolute executable or,
+for the wrapper fixture, `sh tools/fitness.sh`. The optional instruction is in
+`instructions/cli-command.md`; implementation is commit `1979a15`. No `--help` or
+docs topic is prescribed. The CLI and bottom-of-help routing were unchanged from
+the preceding follow-up. The task prompt still requests reading README.md, but
+AGENTS.md now supplies the command independently.
+
+All five scenarios ran three times with default Luna settings and four workers.
+All attempts completed without infrastructure errors or replacements.
+
+| Setup | Passed | Mean input | Mean output | Mean cache read | Mean steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier CLI-conditional skill | 15/15 | 8,753 | 763 | 40,474 | 8.40 |
+| Indirect command plus docs-functions sentence | 15/15 | 9,293 | 814 | 36,036 | 7.67 |
+| Explicit command plus bare-invocation sentence | 14/15 | 9,062 | 947 | 47,215 | 9.53 |
+
+All 15 runs invoked the exact supplied command without arguments and received
+main help. This removes command-discovery ambiguity in this sample. Thirteen docs
+shell calls followed, a mean of 0.87. All six adapter runs fetched adapter docs;
+all three JSON Lines runs also fetched function docs. Two authoring and two
+context runs fetched function docs. No threshold-budget run fetched docs.
+
+The single failure, manual-context repetition 1, read main help but fetched no
+function docs. It initially omitted context membership. After receiving the
+empty-context error, it added membership to all three functions, changing the
+existing broad expectation it was required to preserve. The remaining two
+context runs passed. Thus the explicit instruction achieved help discovery but
+did not eliminate overbroad corrections or guarantee following the docs router.
+
+These separate batches change the instruction's command specificity and retrieval
+target together; they cannot isolate either effect. The results do not establish
+a performance regression or justify a timing or monetary-cost ranking.
+
+[Per-run measurements](2026-10-24-explicit-command.jsonl) record the follow-up as
+`without-skill-explicit-command`. Raw sessions, fixtures and the run index are
+under `/tmp/opencode/fitness-skill-formats/explicit-command-runs/`; the summary is
+`explicit-command-summary.json` in its parent. Earlier measurements are unchanged.
+
 ## Evidence
 
 [Per-run measurements](2026-10-24-activation.jsonl) include model, session ID,
