@@ -65,6 +65,17 @@ Fitness does not assign behavior to context names. The caller decides when to
 request context, how to deliver it, and whether to suppress repeated delivery.
 The agent's tools determine whether instructions can expand shell commands.
 
+## Agent skill installation
+
+`fitness skill install` installs the skill bundled with the Python package into
+`.agents/skills/fitness/SKILL.md`, relative to the current directory. It works
+without a source checkout or network access.
+
+Use `--directory <path>` to select the parent skills directory. Running the
+command again replaces `fitness/SKILL.md` with the bundled version, including any
+local edits to that file. It preserves other files. Installation errors exit
+with code 2.
+
 ## Provisional integration contract
 
 Each selected tool runs once, without a shell, in the caller's working directory.
