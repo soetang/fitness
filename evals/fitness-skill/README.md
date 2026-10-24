@@ -84,6 +84,11 @@ reference reads and docs commands. Calls record attempts; inspect tool results
 before treating them as successful loads. Skill availability is recorded through
 the prepared candidate paths. These runs test activation as well as content and
 are distinct from earlier runs that explicitly requested a skill read.
+
+`--instructions FILE` appends optional fixture instructions to AGENTS.md.
+`@FITNESS_COMMAND@` in that file resolves to `sh tools/fitness.sh` for wrapper
+fixtures, or the supplied Fitness executable otherwise. The exact command can
+therefore be advertised directly in AGENTS.md without assuming an installation.
 `usage.py SESSION_ID OUTPUT_DIR` can collect the same data from an existing session.
 
 Repeat for `build-adapter`. Edit a copy of the skill, prepare fresh workspaces,
