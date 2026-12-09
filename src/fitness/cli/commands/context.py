@@ -8,7 +8,7 @@ import typer
 from fitness.cli.options import Rules
 from fitness.contracts import FitnessError
 from fitness.features.context.contract import ContextResult, select_context
-from fitness.features.lint.contract import lint_fitness_functions
+from fitness.features.lint.contract import load_validated_fitness_functions
 
 
 def present_context(result: ContextResult, json_: bool) -> None:
@@ -37,7 +37,7 @@ def register(app: typer.Typer) -> None:
     ):
         """Print expectations explicitly included in a registered context."""
         try:
-            result = select_context(lint_fitness_functions(rules), name)
+            result = select_context(load_validated_fitness_functions(rules), name)
         except FitnessError as error:
             typer.echo(f"ERROR  {error}", err=True)
             raise typer.Exit(2) from error

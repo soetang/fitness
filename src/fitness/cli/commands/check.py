@@ -8,7 +8,7 @@ import typer
 from fitness.cli.options import Rules
 from fitness.contracts import Finding, FitnessError
 from fitness.features.check.contract import CheckResult, ExecuteAdapter, check_fitness_functions
-from fitness.features.lint.contract import lint_fitness_functions
+from fitness.features.lint.contract import load_validated_fitness_functions
 
 
 def register(app: typer.Typer, execute_adapter: ExecuteAdapter) -> None:
@@ -26,7 +26,8 @@ def register(app: typer.Typer, execute_adapter: ExecuteAdapter) -> None:
     ):
         """Run configured tools and compare findings with violation limits."""
         try:
-            results = check_fitness_functions(lint_fitness_functions(rules), execute_adapter, type_)
+            definitions = load_validated_fitness_functions(rules)
+            results = check_fitness_functions(definitions, execute_adapter, type_)
         except FitnessError as error:
             typer.echo(f"ERROR  {error}", err=True)
             raise typer.Exit(2) from error

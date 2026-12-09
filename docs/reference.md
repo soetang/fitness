@@ -49,6 +49,9 @@ On a function, use `include_in_context: startup` or
 Names are case-sensitive. Lint rejects undeclared references and duplicate context
 declarations, including duplicates across files. Fitness loads all YAML files
 under `--rules` recursively. It treats `config.yaml` like any other definition file.
+`fitness lint` also rejects a declared context if no fitness function is assigned
+to it in any loaded file. An empty context does not block `fitness check` or a
+request for another, populated context.
 
 ```sh
 fitness context startup

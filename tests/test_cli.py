@@ -93,6 +93,20 @@ def test_lint_error_exit(write_definitions: Callable[[str], Path]):
     assert "Valid fitness definitions" not in result.output
 
 
+def test_empty_context_does_not_block_checks(write_definitions: Callable[[str], Path]):
+    command = json.dumps([sys.executable, "-c", "print('[]')"])
+    path = write_definitions(f"""
+contexts: [review]
+tools:
+  example: {{command: {command}}}
+functions:
+  - {{title: No violations, type: test, tool: example}}
+""")
+    result = CliRunner().invoke(create_app(), ["check", "--rules", str(path)])
+    assert result.exit_code == 0, result.output
+    assert result.stdout == "success\n"
+
+
 def test_lint_without_verbose_or_warnings(write_definitions: Callable[[str], Path]):
     path = write_definitions("functions: [{title: Review interfaces, type: architecture}]")
     result = CliRunner().invoke(create_app(), ["lint", "--rules", str(path)])

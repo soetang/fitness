@@ -11,6 +11,24 @@ from fitness.features.lint.validation import (
 
 
 def lint_fitness_functions(path: Path) -> FitnessFunctions:
+    """Validate project definitions, including coverage of every declared context.
+
+    Args:
+        path: YAML file or directory searched recursively for definitions.
+    """
+    definitions = load_validated_fitness_functions(path)
+    assigned = {
+        name
+        for entry in definitions.fitness_functions
+        for name in entry.function.include_in_context
+    }
+    for name in definitions.contexts:
+        if name not in assigned:
+            raise FitnessError(f"No fitness functions assigned to context {name!r}")
+    return definitions
+
+
+def load_validated_fitness_functions(path: Path) -> FitnessFunctions:
     """Load definitions, validate references, and report overlapping selections.
 
     Args:
