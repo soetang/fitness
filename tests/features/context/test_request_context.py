@@ -20,13 +20,16 @@ def see_rule(response: Result, title: str):
     assert f"## {title}" in response.stdout.splitlines()
 
 
-@then(parsers.parse('I do not see the "{title}" rule'))
-def do_not_see_rule(response: Result, title: str):
-    assert f"## {title}" not in response.stdout.splitlines()
+@then(parsers.parse('I see only the "{title}" rule'))
+def see_only_rule(response: Result, title: str):
+    assert response.exit_code == 0, response.output
+    headings = [line for line in response.stdout.splitlines() if line.startswith("## ")]
+    assert headings == [f"## {title}"]
 
 
 @then(parsers.parse('the "{title}" rule shows the guidance "{guidance}"'))
 def see_rule_guidance(response: Result, title: str, guidance: str):
+    assert response.exit_code == 0, response.output
     assert f"## {title}\n\n{guidance}\n" in response.stdout
 
 

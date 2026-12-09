@@ -3,9 +3,8 @@ Feature: Validate context assignments
 
   Rule: Each declared context needs at least one rule assigned to it somewhere in the project
     Example: A context has been declared but no rule is assigned to it
-      Given the project declares the "python" context
-      And the project declares the "review" context
-      And The "use type hints" rule is assigned to the "python" context
+      Given The "use type hints" rule is assigned to the "python" context
+      And the "review" context has no assigned rules
       When I lint the project definitions
       Then lint fails with "No fitness functions assigned to context 'review'"
 
