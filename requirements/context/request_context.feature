@@ -43,3 +43,8 @@ Feature: Get guidance for a named context
       Given the "review" context has no assigned rules
       When I ask for the "review" context
       Then the request fails with "No fitness functions assigned to context 'review'"
+
+    Scenario: Each empty context is identified by name
+      Given 100 projects that each declare between 1 and 3 contexts with no rules assigned
+      When I request guidance for each context in each project
+      Then every request fails with a message naming the context and saying it has no rules

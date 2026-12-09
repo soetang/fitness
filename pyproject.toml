@@ -17,6 +17,7 @@ packages = ["src/fitness"]
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.35,<7",
     "packaging>=25",
     "pyrefly>=1.4.0",
     "pytest>=8",
