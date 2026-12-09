@@ -14,15 +14,20 @@ def request_context(tmp_path: Path, name: str):
     return CliRunner().invoke(create_app(), ["context", name, "--rules", str(tmp_path)])
 
 
-@then(parsers.parse('I see "{text}"'))
-def see_text(response: Result, text: str):
+@then(parsers.parse('I see the "{title}" rule'))
+def see_rule(response: Result, title: str):
     assert response.exit_code == 0, response.output
-    assert text in response.stdout
+    assert f"## {title}" in response.stdout.splitlines()
 
 
-@then(parsers.parse('I do not see "{text}"'))
-def do_not_see_text(response: Result, text: str):
-    assert text not in response.stdout
+@then(parsers.parse('I do not see the "{title}" rule'))
+def do_not_see_rule(response: Result, title: str):
+    assert f"## {title}" not in response.stdout.splitlines()
+
+
+@then(parsers.parse('the "{title}" rule shows the guidance "{guidance}"'))
+def see_rule_guidance(response: Result, title: str, guidance: str):
+    assert f"## {title}\n\n{guidance}\n" in response.stdout
 
 
 @then(parsers.parse('the request fails with "{message}"'))
