@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Preparing to edit Python rather than review a change · Fitness</title>
+<style>body{margin:clamp(24px,8vw,80px) auto;max-width:48rem;padding:0 20px;font:17px/1.6 system-ui,sans-serif;color:#202b31;background:#fafbf9}h1{font-size:clamp(24px,4vw,36px);line-height:1.2}h2{font-size:1.1rem}p{color:#4b6061}ul{list-style:none;padding:0}li{margin:.4em 0}a{color:#165f5a;text-decoration-thickness:1px;text-underline-offset:.2em}a:hover,a:focus-visible{color:#093d3a}</style>
+<style>h2{font-size:1.45rem;margin:1.6em 0 .25em}h3{font-size:1.1rem;margin:1.6em 0 .25em}h1+p,h2+p{margin-top:.3em}</style>
+<style>
+li details{display:inline}li summary{display:inline-grid;place-items:center;min-width:28px;min-height:28px;cursor:pointer;color:#165f5a;font:600 .85em monospace;border-radius:4px}li summary:hover,li summary:focus-visible,li details[open] summary{background:#e2eeea}li summary::-webkit-details-marker{display:none}li section{margin:.5em 0 1em;padding:.65em 1em;background:#edf2f0;border-left:3px solid #618375;font-size:.86em}li pre{overflow-x:auto;margin:.5em 0 0}
+</style>
+<main>
+<h1>Feature: Get guidance for a named context</h1>
+<p>As an agent about to work on a project, I want the guidance relevant to my task.</p>
+<h2>Rule: Return only the rules assigned to the requested context</h2>
+<p>A rule can belong to more than one context. It appears in the guidance for each context it belongs to. Rules assigned only to other contexts are left out.</p>
+<h3>Scenario: Preparing to edit Python rather than review a change</h3>
+<ul>
+<li><strong>Given</strong> The &quot;use type hints&quot; rule is assigned to the &quot;python&quot; context <details><summary aria-label="Code for the Given step" title="Code for the Given step">&lt;/&gt;</summary><section><a href="https://github.com/soetang/fitness/blob/5845edbc47ac791e91348b93c7d74e557604e824/tests/features/conftest.py#L15-L18">tests/features/conftest.py:15–18</a><pre><code>@given(parsers.parse(&#x27;The &quot;{title}&quot; rule is assigned to the &quot;{context}&quot; context&#x27;))
+def assign_rule_to_context(tmp_path: Path, title: str, context: str):
+    declare_context(tmp_path, context)
+    assign_function(tmp_path, title, context)</code></pre></section></details></li>
+<li><strong>And</strong> The &quot;Explain review decisions&quot; rule is assigned to the &quot;review&quot; context <details><summary aria-label="Code for the And step" title="Code for the And step">&lt;/&gt;</summary><section><a href="https://github.com/soetang/fitness/blob/5845edbc47ac791e91348b93c7d74e557604e824/tests/features/conftest.py#L15-L18">tests/features/conftest.py:15–18</a><pre><code>@given(parsers.parse(&#x27;The &quot;{title}&quot; rule is assigned to the &quot;{context}&quot; context&#x27;))
+def assign_rule_to_context(tmp_path: Path, title: str, context: str):
+    declare_context(tmp_path, context)
+    assign_function(tmp_path, title, context)</code></pre></section></details></li>
+<li><strong>When</strong> I ask for the &quot;python&quot; context <details><summary aria-label="Code for the When step" title="Code for the When step">&lt;/&gt;</summary><section><a href="https://github.com/soetang/fitness/blob/5845edbc47ac791e91348b93c7d74e557604e824/tests/features/context/test_request_context.py#L18-L20">tests/features/context/test_request_context.py:18–20</a><pre><code>@when(parsers.parse(&#x27;I ask for the &quot;{name}&quot; context&#x27;), target_fixture=&quot;response&quot;)
+def request_context(tmp_path: Path, name: str):
+    return CliRunner().invoke(create_app(), [&quot;context&quot;, name, &quot;--rules&quot;, str(tmp_path)])</code></pre></section></details></li>
+<li><strong>Then</strong> I see only the &quot;use type hints&quot; rule <details><summary aria-label="Code for the Then step" title="Code for the Then step">&lt;/&gt;</summary><section><a href="https://github.com/soetang/fitness/blob/5845edbc47ac791e91348b93c7d74e557604e824/tests/features/context/test_request_context.py#L29-L33">tests/features/context/test_request_context.py:29–33</a><pre><code>@then(parsers.parse(&#x27;I see only the &quot;{title}&quot; rule&#x27;))
+def see_only_rule(response: Result, title: str):
+    assert response.exit_code == 0, response.output
+    headings = [line for line in response.stdout.splitlines() if line.startswith(&quot;## &quot;)]
+    assert headings == [f&quot;## {title}&quot;]</code></pre></section></details></li>
+</ul></main></html>
