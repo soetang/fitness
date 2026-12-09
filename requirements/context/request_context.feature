@@ -15,7 +15,8 @@ Feature: Get guidance for a named context
     Example: Reading a written instruction alongside a title that stands on its own
       Given the project declares the "python" context
       And the project declares the "review" context
-      And "Use type hints" is assigned to the "python" context with guidance "Annotate public return types."
+      And "Use type hints" is assigned to the "python" context
+      And "Use type hints" has the guidance "Annotate public return types."
       And "Prefer small modules" is assigned to the "python" context
       When I ask for the "python" context
       Then I see "Use type hints"

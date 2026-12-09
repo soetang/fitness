@@ -12,12 +12,17 @@ def declare_context(tmp_path: Path, name: str):
 
 
 @given(parsers.parse('"{title}" is assigned to the "{context}" context'))
-@given(parsers.parse('"{title}" is assigned to the "{context}" context with guidance "{guidance}"'))
 @given(parsers.parse('another file assigns "{title}" to the "{context}" context'))
-def assign_function(tmp_path: Path, title: str, context: str, guidance: str | None = None):
+def assign_function(tmp_path: Path, title: str, context: str):
     function = {"title": title, "type": "maintainability", "include_in_context": context}
-    if guidance is not None:
-        function["guidance"] = guidance
     (tmp_path / f"function-{title}.yaml").write_text(
         yaml.safe_dump({"description": "Project guidance", "functions": [function]})
     )
+
+
+@given(parsers.parse('"{title}" has the guidance "{guidance}"'))
+def set_guidance(tmp_path: Path, title: str, guidance: str):
+    path = tmp_path / f"function-{title}.yaml"
+    document = yaml.safe_load(path.read_text())
+    document["functions"][0]["guidance"] = guidance
+    path.write_text(yaml.safe_dump(document))
