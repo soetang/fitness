@@ -33,7 +33,7 @@ def select_context(fitness_functions: FitnessFunctions, name: str) -> ContextRes
         FitnessError: The requested context is unregistered or has no functions.
     """
     if name not in fitness_functions.contexts:
-        raise FitnessError(f"undeclared context {name!r}")
+        raise FitnessError(f"Context {name!r} not found")
     selected = [
         entry
         for entry in fitness_functions.fitness_functions
@@ -41,7 +41,7 @@ def select_context(fitness_functions: FitnessFunctions, name: str) -> ContextRes
     ]
     if not selected:
         raise FitnessError(
-            f"Context {name!r} contains no functions. "
+            f"No fitness functions assigned to context {name!r}. "
             f"Add include_in_context: {json.dumps(name, ensure_ascii=False)} "
             "to a function definition."
         )

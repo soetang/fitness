@@ -5,6 +5,12 @@ Read [fitness/functions](../fitness/functions/) for project rules and guidance.
 
 ## Development workflow
 
+The [executable requirements](../requirements/) describe Fitness behavior in
+Gherkin. Start with a `Rule` and concrete examples in the file for the user goal.
+Their pytest-bdd steps live under `tests/features/` and run with the normal suite.
+To run just the context-request examples:
+`uv run pytest tests/features/context/test_request_context.py -n 0 --no-cov`.
+
 CLI output snapshots use Syrupy and live in `tests/__snapshots__/`.
 Review output changes there. To update the context snapshot, run
 `uv run pytest tests/test_context_cli.py -n 0 --no-cov --snapshot-update`.

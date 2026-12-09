@@ -1,0 +1,40 @@
+Feature: Get guidance for a named context
+  As an agent about to work on a project, I want the guidance relevant to my task.
+
+  Rule: Return only the fitness functions assigned to the requested context
+    Example: Preparing to edit Python rather than review a change
+      Given the project declares the "python" context
+      And the project declares the "review" context
+      And "Use type hints" is assigned to the "python" context
+      And "Explain review decisions" is assigned to the "review" context
+      When I ask for the "python" context
+      Then I see "Use type hints"
+      And I do not see "Explain review decisions"
+
+  Rule: Show each title and its guidance, even if another context is empty
+    Example: Reading a written instruction alongside a title that stands on its own
+      Given the project declares the "python" context
+      And the project declares the "review" context
+      And "Use type hints" is assigned to the "python" context with guidance "Annotate public return types."
+      And "Prefer small modules" is assigned to the "python" context
+      When I ask for the "python" context
+      Then I see "Use type hints"
+      And I see "Annotate public return types."
+      And I see "Prefer small modules"
+
+  Rule: A context name must match exactly
+    Scenario Outline: Asking for an unrecognized name
+      Given the project declares the "python" context
+      When I ask for the "<name>" context
+      Then the request fails with "Context '<name>' not found"
+
+      Examples:
+        | name   |
+        | Python |
+        | pyhton |
+
+  Rule: Explain when a known context has no assigned fitness functions
+    Example: Asking for review guidance before any has been assigned
+      Given the project declares the "review" context
+      When I ask for the "review" context
+      Then the request fails with "No fitness functions assigned to context 'review'"

@@ -56,4 +56,4 @@ def test_context_cli_outputs_and_errors_without_adapter_execution(tmp_path: Path
     result = runner.invoke(app, ["context", "typo", "--rules", str(path)])
     assert result.exit_code == 2
     assert result.stdout == ""
-    assert "undeclared context" in result.stderr
+    assert "Context 'typo' not found" in result.stderr
