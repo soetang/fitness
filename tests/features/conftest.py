@@ -11,8 +11,8 @@ def declare_context(tmp_path: Path, name: str):
     )
 
 
-@given(parsers.parse('"{title}" is assigned to the "{context}" context'))
-@given(parsers.parse('another file assigns "{title}" to the "{context}" context'))
+@given(parsers.parse('The "{title}" rule is assigned to the "{context}" context'))
+@given(parsers.parse('another file assigns the "{title}" rule to the "{context}" context'))
 def assign_function(tmp_path: Path, title: str, context: str):
     function = {"title": title, "type": "maintainability", "include_in_context": context}
     (tmp_path / f"function-{title}.yaml").write_text(
@@ -20,7 +20,7 @@ def assign_function(tmp_path: Path, title: str, context: str):
     )
 
 
-@given(parsers.parse('"{title}" has the guidance "{guidance}"'))
+@given(parsers.parse('The "{title}" rule has the guidance "{guidance}"'))
 def set_guidance(tmp_path: Path, title: str, guidance: str):
     path = tmp_path / f"function-{title}.yaml"
     document = yaml.safe_load(path.read_text())

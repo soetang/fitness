@@ -5,21 +5,21 @@ Feature: Get guidance for a named context
     Example: Preparing to edit Python rather than review a change
       Given the project declares the "python" context
       And the project declares the "review" context
-      And "Use type hints" is assigned to the "python" context
-      And "Explain review decisions" is assigned to the "review" context
+      And The "use type hints" rule is assigned to the "python" context
+      And The "Explain review decisions" rule is assigned to the "review" context
       When I ask for the "python" context
-      Then I see "Use type hints"
+      Then I see "use type hints"
       And I do not see "Explain review decisions"
 
   Rule: Show each title and its guidance, even if another context is empty
     Example: Reading a written instruction alongside a title that stands on its own
       Given the project declares the "python" context
       And the project declares the "review" context
-      And "Use type hints" is assigned to the "python" context
-      And "Use type hints" has the guidance "Annotate public return types."
-      And "Prefer small modules" is assigned to the "python" context
+      And The "use type hints" rule is assigned to the "python" context
+      And The "use type hints" rule has the guidance "Annotate public return types."
+      And The "Prefer small modules" rule is assigned to the "python" context
       When I ask for the "python" context
-      Then I see "Use type hints"
+      Then I see "use type hints"
       And I see "Annotate public return types."
       And I see "Prefer small modules"
 
